@@ -146,6 +146,79 @@
   select:focus { border-color: var(--gold); }
   select option { background: #ffffff; color: var(--ink); }
 
+  /* Multi-select dropdown (Cruise Line, Home Port) — checkbox list in a popover,
+     same visual language as the native selects it replaces. */
+  .ms { position: relative; }
+  .ms-toggle {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    padding: 7px 26px 7px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ms-toggle:focus { border-color: var(--gold); }
+  .ms-toggle::after {
+    content: '▾';
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .ms.open .ms-toggle { border-color: var(--gold); }
+  .ms-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: 260px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 4px 14px rgba(12,35,64,0.12);
+    z-index: 20;
+    padding: 4px 0;
+  }
+  .ms.open .ms-panel { display: block; }
+  .ms-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ms-option:hover { background: var(--gold-pale); }
+  .ms-option input { accent-color: var(--gold-deep); cursor: pointer; }
+  .ms-clear {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ms-clear:hover { color: var(--gold-deep); }
+
   .sort-row {
     display: flex;
     align-items: center;
@@ -225,7 +298,8 @@
   /* Detail / notes panel */
   tr.data-row { cursor: pointer; }
   tr.detail-row td { padding: 0; border-bottom: 1px solid var(--border); }
-  tr.detail-row .detail-panel { display: none; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 1rem 1.5rem 1.25rem; background: var(--gold-pale); border-left: 3px solid var(--gold); }
+  tr.detail-row .detail-panel { display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; padding: 1rem 1.5rem 1.25rem; background: var(--gold-pale); border-left: 3px solid var(--gold); }
+  .detail-label.ports-label { color: var(--ink-2); }
   tr.detail-row.open .detail-panel { display: grid; }
   .detail-label { font-size: 11px; font-weight: 700; color: var(--gold-deep); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; }
   .detail-text { font-size: 12px; color: var(--ink); line-height: 1.7; }
@@ -310,7 +384,7 @@
   <div class="masthead-eyebrow">McKinstrie Family</div>
   <h1>Cruise <em>Planner</em></h1>
   <p class="masthead-sub">Royal Caribbean · Celebrity · MSC · Norwegian · Disney — ranked by value, reviews, and family fit for a 4–5 year old.</p>
-  <div class="masthead-stats"><b>26</b> ships rated <span class="sep">·</span><b>7</b> home ports <span class="sep">·</span><b>2026–27</b> season</div>
+  <div class="masthead-stats"><b>26</b> ships rated <span class="sep">·</span><b>6</b> home ports <span class="sep">·</span><b>2026–27</b> season</div>
 </div>
 
 <div class="main">
@@ -339,28 +413,32 @@
     <div class="filters-grid">
       <div class="filter-group">
         <label>Cruise Line</label>
-        <select id="fLine" onchange="render()">
-          <option value="">All Lines</option>
-          <option value="Royal Caribbean">Royal Caribbean</option>
-          <option value="Celebrity">Celebrity</option>
-          <option value="MSC">MSC Cruises</option>
-          <option value="Norwegian">Norwegian (NCL)</option>
-          <option value="Disney">Disney Cruise Line</option>
-        </select>
+        <div class="ms" id="msLine">
+          <button type="button" class="ms-toggle" onclick="toggleMS('msLine')">All Lines</button>
+          <div class="ms-panel">
+            <label class="ms-option"><input type="checkbox" value="Royal Caribbean" onchange="onMSChange('msLine')"> Royal Caribbean</label>
+            <label class="ms-option"><input type="checkbox" value="Celebrity" onchange="onMSChange('msLine')"> Celebrity</label>
+            <label class="ms-option"><input type="checkbox" value="MSC" onchange="onMSChange('msLine')"> MSC Cruises</label>
+            <label class="ms-option"><input type="checkbox" value="Norwegian" onchange="onMSChange('msLine')"> Norwegian (NCL)</label>
+            <label class="ms-option"><input type="checkbox" value="Disney" onchange="onMSChange('msLine')"> Disney Cruise Line</label>
+            <button type="button" class="ms-clear" onclick="clearMS('msLine')">Clear</button>
+          </div>
+        </div>
       </div>
       <div class="filter-group">
-        <label>Home Port</label>
-        <select id="fPort" onchange="render()">
-          <option value="">All Ports</option>
-          <option value="Galveston">Galveston, TX</option>
-          <option value="Miami">Miami, FL</option>
-          <option value="Fort Lauderdale">Fort Lauderdale, FL</option>
-          <option value="Port Canaveral">Port Canaveral, FL</option>
-          <option value="Cape Liberty">Cape Liberty, NJ</option>
-          <option value="Boston">Boston, MA</option>
-          <option value="New Orleans">New Orleans, LA</option>
-          <option value="Barcelona">Barcelona, Spain</option>
-        </select>
+        <label>Home Port <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);">(pick multiple)</span></label>
+        <div class="ms" id="msPort">
+          <button type="button" class="ms-toggle" onclick="toggleMS('msPort')">All Ports</button>
+          <div class="ms-panel">
+            <label class="ms-option"><input type="checkbox" value="Galveston" onchange="onMSChange('msPort')"> Galveston, TX</label>
+            <label class="ms-option"><input type="checkbox" value="Miami" onchange="onMSChange('msPort')"> Miami, FL</label>
+            <label class="ms-option"><input type="checkbox" value="Fort Lauderdale" onchange="onMSChange('msPort')"> Fort Lauderdale, FL</label>
+            <label class="ms-option"><input type="checkbox" value="Port Canaveral" onchange="onMSChange('msPort')"> Port Canaveral, FL</label>
+            <label class="ms-option"><input type="checkbox" value="Cape Liberty" onchange="onMSChange('msPort')"> Cape Liberty, NJ</label>
+            <label class="ms-option"><input type="checkbox" value="New Orleans" onchange="onMSChange('msPort')"> New Orleans, LA</label>
+            <button type="button" class="ms-clear" onclick="clearMS('msPort')">Clear</button>
+          </div>
+        </div>
       </div>
       <div class="filter-group">
         <label>Travel Type</label>
@@ -456,27 +534,27 @@
 
 <script>
 const ships = [
-  { name:"Icon of the Seas",        line:"Royal Caribbean", cls:"Icon",    ports:["Miami","Galveston"],                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.4, launched:2024, kidScore:10, priceNight:170, pax:5610, gt:250800, kidType:"family", itin:"MIA (through Aug 2027): Eastern — CocoCay · Puerto Plata · San Juan · St. Thomas · St. Maarten; Western — CocoCay · Costa Maya · Cozumel · Roatán; GAL (from Aug 16, 2027): 6-7n Costa Maya · Roatán · Cozumel; 8n adds CocoCay", notes:"Departs Miami Aug 7, 2027; arrives and begins Galveston sailings Aug 16, 2027 — first Icon-class ship to homeport in Texas; interior fares starting ~$1,202/pp for early Galveston sailings; dedicated Surfside family neighborhood, largest waterpark at sea, highest kid focus of any RC ship — would meaningfully upgrade the family's drive-port option once it arrives" },
+  { name:"Icon of the Seas",        line:"Royal Caribbean", cls:"Icon",    ports:["Miami","Galveston"], portTiming:"Miami (through Aug 7, 2027) → Galveston (from Aug 16, 2027 onward)",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.4, launched:2024, kidScore:10, priceNight:170, pax:5610, gt:250800, kidType:"family", itin:"MIA (through Aug 2027): Eastern — CocoCay · Puerto Plata · San Juan · St. Thomas · St. Maarten; Western — CocoCay · Costa Maya · Cozumel · Roatán; GAL (from Aug 16, 2027): 6-7n Costa Maya · Roatán · Cozumel; 8n adds CocoCay", notes:"Departs Miami Aug 7, 2027; arrives and begins Galveston sailings Aug 16, 2027 — first Icon-class ship to homeport in Texas; interior fares starting ~$1,202/pp for early Galveston sailings; dedicated Surfside family neighborhood, largest waterpark at sea, highest kid focus of any RC ship — would meaningfully upgrade the family's drive-port option once it arrives" },
   { name:"Star of the Seas",         line:"Royal Caribbean", cls:"Icon",    ports:["Port Canaveral"],                    nights:"7",    nightMin:7,  nightMax:7,  review:8.5, launched:2025, kidScore:10, priceNight:205, pax:5610, gt:250800, kidType:"family", itin:"Eastern: CocoCay · St. Thomas · St. Kitts · St. Maarten; Western: CocoCay · Cozumel · Roatán · Costa Maya", notes:"Newest RC ship 2025; #1 ranked 2026; 7-night Eastern & Western Caribbean from Port Canaveral" },
-  { name:"Allure of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Miami"],           nights:"6–8",  nightMin:6,  nightMax:8,  review:8.3, launched:2010, kidScore:9,  priceNight:115, pax:5400, gt:228081, kidType:"family", itin:"FLL (May–Oct 2027, 6-8n): Perfect Day CocoCay · Willemstad, Curaçao · Falmouth, Jamaica; MIA (Nov 2027+, 7n): Eastern & Western Caribbean", notes:"NOT a Galveston ship — only filled a short Mar–May 2026 gap between Harmony's departure and Symphony's arrival. Confirmed back in year-round Caribbean service from South Florida for 2027 (not Barcelona as earlier assumed — a single 2025 post-refit Med season doesn't appear to be continuing). $100M amplification completed Apr 2025 finally added waterslides (Perfect Storm, Supercell) and Splashaway Bay — was previously the only Oasis-class ship without them, kid score raised accordingly; flight required from Austin" },
+  { name:"Allure of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Miami"], portTiming:"Fort Lauderdale (May–Oct 2027) → Miami (Nov 2027 onward)",           nights:"6–8",  nightMin:6,  nightMax:8,  review:8.3, launched:2010, kidScore:9,  priceNight:115, pax:5400, gt:228081, kidType:"family", itin:"FLL (May–Oct 2027, 6-8n): Perfect Day CocoCay · Willemstad, Curaçao · Falmouth, Jamaica; MIA (Nov 2027+, 7n): Eastern & Western Caribbean", notes:"NOT a Galveston ship — only filled a short Mar–May 2026 gap between Harmony's departure and Symphony's arrival. Confirmed back in year-round Caribbean service from South Florida for 2027 (not Barcelona as earlier assumed — a single 2025 post-refit Med season doesn't appear to be continuing). $100M amplification completed Apr 2025 finally added waterslides (Perfect Storm, Supercell) and Splashaway Bay — was previously the only Oasis-class ship without them, kid score raised accordingly; flight required from Austin" },
   { name:"Wonder of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Miami"],                             nights:"3–4",  nightMin:3,  nightMax:4,  review:6.8, launched:2022, kidScore:9,  priceNight:160, pax:5734, gt:236857, kidType:"family", itin:"CocoCay · Nassau", notes:"3-4 night Bahamas/CocoCay from Miami; Wonder Playscape; Suite Neighborhood; Lime & Coconut pool bar" },
-  { name:"Symphony of the Seas",     line:"Royal Caribbean", cls:"Oasis",   ports:["Miami","Galveston"],                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.6, launched:2018, kidScore:9,  priceNight:115, pax:5518, gt:228021, kidType:"family", itin:"GAL (6-7n): Costa Maya · Roatán · Cozumel; GAL (8n): CocoCay · Nassau; MIA: Western Caribbean", notes:"Miami winter (7-night) then Galveston spring/summer 2026 (6-8 night); redeploying to Fort Lauderdale 2027" },
+  { name:"Symphony of the Seas",     line:"Royal Caribbean", cls:"Oasis",   ports:["Miami","Galveston"], portTiming:"Miami (winter) → Galveston (spring/summer 2026); redeploying to Fort Lauderdale in 2027",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.6, launched:2018, kidScore:9,  priceNight:115, pax:5518, gt:228021, kidType:"family", itin:"GAL (6-7n): Costa Maya · Roatán · Cozumel; GAL (8n): CocoCay · Nassau; MIA: Western Caribbean", notes:"Miami winter (7-night) then Galveston spring/summer 2026 (6-8 night); redeploying to Fort Lauderdale 2027" },
   { name:"Harmony of the Seas",      line:"Royal Caribbean", cls:"Oasis",   ports:["Port Canaveral"],                    nights:"4–5",  nightMin:4,  nightMax:5,  review:8.1, launched:2016, kidScore:9,  priceNight:150, pax:5479, gt:226963, kidType:"family", itin:"4-5n: CocoCay · Nassau; 7n: San Juan · Puerto Plata · St. Thomas", notes:"Post dry-dock fall 2026; 4-5 night Bahamas from Port Canaveral; flight required from Austin" },
   { name:"Utopia of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Port Canaveral"],                    nights:"3–4",  nightMin:3,  nightMax:4,  review:7.4, launched:2024, kidScore:8,  priceNight:145, pax:5668, gt:236000, kidType:"family", itin:"CocoCay · Nassau · Bimini", notes:"3-4 night Bahamas getaways from Port Canaveral; party-leaning vibe; 20+ bars; flight required from Austin" },
-  { name:"Oasis of the Seas",        line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Cape Liberty"],    nights:"3–8",  nightMin:3,  nightMax:8,  review:8.2, launched:2009, kidScore:9,  priceNight:147, pax:5400, gt:226838, kidType:"family", itin:"FLL: Nassau · Falmouth · CocoCay; CLB: CocoCay · San Juan · Puerto Plata", notes:"Fort Lauderdale 6-8 night Caribbean + 3-4 night Bahamas late year; Cape Liberty 7-night Bahamas summer; renovated Oct 2024" },
+  { name:"Oasis of the Seas",        line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Cape Liberty"], portTiming:"Fort Lauderdale (most of the year) → Cape Liberty (summer only, 7-night Bahamas)",    nights:"3–8",  nightMin:3,  nightMax:8,  review:8.2, launched:2009, kidScore:9,  priceNight:147, pax:5400, gt:226838, kidType:"family", itin:"FLL: Nassau · Falmouth · CocoCay; CLB: CocoCay · San Juan · Puerto Plata", notes:"Fort Lauderdale 6-8 night Caribbean + 3-4 night Bahamas late year; Cape Liberty 7-night Bahamas summer; renovated Oct 2024" },
   { name:"Odyssey of the Seas",      line:"Royal Caribbean", cls:"Quantum",  ports:["Cape Liberty"],                     nights:"7",    nightMin:7,  nightMax:7,  review:7.2, launched:2021, kidScore:6,  priceNight:135, pax:4180, gt:169116, kidType:"mixed",  itin:"CocoCay · Nassau · Falmouth · Grand Cayman · Aruba · Curaçao", notes:"Cape Liberty year-round 7-night Bahamas; iFly skydiving, NorthStar observatory; adult-leaning but capable family ship" },
-  { name:"Liberty of the Seas",      line:"Royal Caribbean", cls:"Freedom",  ports:["Galveston","Fort Lauderdale"],      nights:"4–5",  nightMin:4,  nightMax:5,  review:8.0, launched:2007, kidScore:9,  priceNight:140, pax:3634, gt:154407, kidType:"family", itin:"4n: Cozumel; 5n: Costa Maya · Cozumel", notes:"Royal Amplified 2026; Galveston from Oct 2026 through 2028+; 4-5 night Cozumel/Costa Maya" },
-  { name:"Independence of the Seas", line:"Royal Caribbean", cls:"Freedom",  ports:["Miami","Cape Liberty"],             nights:"4–9",  nightMin:4,  nightMax:9,  review:7.7, launched:2008, kidScore:7,  priceNight:120, pax:3634, gt:154407, kidType:"family", itin:"MIA: Eastern & Western Caribbean; CLB: Bermuda · Canada/New England", notes:"Miami 7-night Caribbean winter/spring; Cape Liberty 4-5-9 night Bermuda/Canada/Caribbean summer" },
-  { name:"Adventure of the Seas",    line:"Royal Caribbean", cls:"Voyager",  ports:["Port Canaveral","Fort Lauderdale"], nights:"6–8",  nightMin:6,  nightMax:8,  review:7.9, launched:2001, kidScore:7,  priceNight:95, pax:3114, gt:137276, kidType:"family", itin:"Western (6n): Falmouth · Grand Cayman; Eastern (8n): San Juan · St. Thomas · St. Croix; Southern (8n): Aruba · Curaçao", notes:"Port Canaveral 6-8 night Caribbean most of 2026; repositions to Fort Lauderdale late year" },
-  { name:"Mariner of the Seas",      line:"Royal Caribbean", cls:"Voyager",  ports:["Galveston","New Orleans","Barcelona"], nights:"4–18", nightMin:4,  nightMax:18, review:8.6, launched:2003, kidScore:7,  priceNight:135, pax:3344, gt:139863, kidType:"family", sailed:true, itin:"GAL (through Oct 2026, 4-5-7n): Costa Maya · Cozumel; NOL (Nov 2026–Apr 2027, 6-7-8n): Cozumel · Grand Cayman · Falmouth · Belize City; repositions to the Med Apr–Oct 2027 — transatlantic (14-18n) plus 7n Barcelona sailings to Spain/Morocco, then returns to New Orleans by Oct 2027", notes:"The family sailed this ship — 5-night Western Caribbean out of Galveston, May 25, 2026 (res #7887714, stateroom 8262, category 5D); earned Crown & Anchor Gold-track points, later transferred to Celebrity Captain's Club via Crown & Anchor Choice. Big change since: Mariner leaves Galveston for New Orleans Nov 1, 2026, then spends summer 2027 in the Mediterranean before returning to New Orleans — no longer a pure Texas drive-port ship year-round" },
+  { name:"Liberty of the Seas",      line:"Royal Caribbean", cls:"Freedom",  ports:["Galveston","Fort Lauderdale"], portTiming:"Fort Lauderdale (until Oct 2026) → Galveston (from Oct 2026 through 2028+)",      nights:"4–5",  nightMin:4,  nightMax:5,  review:8.0, launched:2007, kidScore:9,  priceNight:140, pax:3634, gt:154407, kidType:"family", itin:"4n: Cozumel; 5n: Costa Maya · Cozumel", notes:"Royal Amplified 2026; Galveston from Oct 2026 through 2028+; 4-5 night Cozumel/Costa Maya" },
+  { name:"Independence of the Seas", line:"Royal Caribbean", cls:"Freedom",  ports:["Miami","Cape Liberty"], portTiming:"Miami (winter/spring) → Cape Liberty (summer)",             nights:"4–9",  nightMin:4,  nightMax:9,  review:7.7, launched:2008, kidScore:7,  priceNight:120, pax:3634, gt:154407, kidType:"family", itin:"MIA: Eastern & Western Caribbean; CLB: Bermuda · Canada/New England", notes:"Miami 7-night Caribbean winter/spring; Cape Liberty 4-5-9 night Bermuda/Canada/Caribbean summer" },
+  { name:"Adventure of the Seas",    line:"Royal Caribbean", cls:"Voyager",  ports:["Port Canaveral","Fort Lauderdale"], portTiming:"Port Canaveral (most of 2026) → Fort Lauderdale (late 2026 onward)", nights:"6–8",  nightMin:6,  nightMax:8,  review:7.9, launched:2001, kidScore:7,  priceNight:95, pax:3114, gt:137276, kidType:"family", itin:"Western (6n): Falmouth · Grand Cayman; Eastern (8n): San Juan · St. Thomas · St. Croix; Southern (8n): Aruba · Curaçao", notes:"Port Canaveral 6-8 night Caribbean most of 2026; repositions to Fort Lauderdale late year" },
+  { name:"Mariner of the Seas",      line:"Royal Caribbean", cls:"Voyager",  ports:["Galveston","New Orleans","Barcelona"], portTiming:"Galveston (through Oct 2026) → New Orleans (Nov 2026–Apr 2027) → Barcelona/transatlantic (Apr–Oct 2027) → back to New Orleans (by Oct 2027)", nights:"4–18", nightMin:4,  nightMax:18, review:8.6, launched:2003, kidScore:7,  priceNight:135, pax:3344, gt:139863, kidType:"family", sailed:true, itin:"GAL (through Oct 2026, 4-5-7n): Costa Maya · Cozumel; NOL (Nov 2026–Apr 2027, 6-7-8n): Cozumel · Grand Cayman · Falmouth · Belize City; repositions to the Med Apr–Oct 2027 — transatlantic (14-18n) plus 7n Barcelona sailings to Spain/Morocco, then returns to New Orleans by Oct 2027", notes:"The family sailed this ship — 5-night Western Caribbean out of Galveston, May 25, 2026 (res #7887714, stateroom 8262, category 5D); earned Crown & Anchor Gold-track points, later transferred to Celebrity Captain's Club via Crown & Anchor Choice. Big change since: Mariner leaves Galveston for New Orleans Nov 1, 2026, then spends summer 2027 in the Mediterranean before returning to New Orleans — no longer a pure Texas drive-port ship year-round" },
   { name:"Explorer of the Seas",     line:"Royal Caribbean", cls:"Voyager",  ports:["Port Canaveral"],                    nights:"4–5",  nightMin:4,  nightMax:5,  review:7.9, launched:2000, kidScore:7,  priceNight:155, pax:3114, gt:137308, kidType:"mixed",  itin:"4n: Nassau · CocoCay; 5n: Nassau · Cozumel", notes:"Port Canaveral 4-5 night Bahamas/Caribbean; also sails Mediterranean from Ravenna mid-year; flight required. Got a 2019 amplification (Perfect Storm slides, FlowRider) so it no longer trails its Voyager-class sisters on family infrastructure — kid score raised accordingly" },
   { name:"Celebrity Xcel",           line:"Celebrity",       cls:"Edge",    ports:["Miami"],                             nights:"7",    nightMin:7,  nightMax:7,  review:8.3, launched:2025, kidScore:5,  priceNight:195, pax:3260, gt:140600, kidType:"adults", itin:"Eastern: St. Thomas · Antigua · Nassau; Western: Cozumel · Grand Cayman · Bimini; Southern: Aruba · Bonaire · Curaçao", notes:"Newest Celebrity 2025; Miami homeport Nov 2026–Apr 2027; Mediterranean summer 2026; best entertainment in fleet" },
-  { name:"Celebrity Beyond",         line:"Celebrity",       cls:"Edge",    ports:["Miami","Fort Lauderdale"],           nights:"7",    nightMin:7,  nightMax:7,  review:7.6, launched:2022, kidScore:5,  priceNight:170, pax:3260, gt:140600, kidType:"adults", itin:"ABC Islands: Aruba · Bonaire · Curaçao; Eastern: BVI · St. Kitts · Puerto Plata · Grand Turk", notes:"Year-round Miami/Fort Lauderdale; 7-night Caribbean; Rooftop Garden; outstanding dining" },
+  { name:"Celebrity Beyond",         line:"Celebrity",       cls:"Edge",    ports:["Miami","Fort Lauderdale"], portTiming:"Sails year-round from both Miami and Fort Lauderdale concurrently — not a seasonal switch",           nights:"7",    nightMin:7,  nightMax:7,  review:7.6, launched:2022, kidScore:5,  priceNight:170, pax:3260, gt:140600, kidType:"adults", itin:"ABC Islands: Aruba · Bonaire · Curaçao; Eastern: BVI · St. Kitts · Puerto Plata · Grand Turk", notes:"Year-round Miami/Fort Lauderdale; 7-night Caribbean; Rooftop Garden; outstanding dining" },
   { name:"Celebrity Ascent",         line:"Celebrity",       cls:"Edge",    ports:["Fort Lauderdale"],                   nights:"10–11",nightMin:10, nightMax:11, review:8.3, launched:2023, kidScore:5,  priceNight:205, pax:3260, gt:140600, kidType:"adults", itin:"Southern (10n): Tortola · Antigua · Barbados · St. Lucia · St. Kitts; Panama Canal (11n): Cartagena · Colón · Aruba · Bonaire", notes:"Fort Lauderdale 10-11 night Southern Caribbean and Panama Canal; longest Celebrity Caribbean itineraries" },
   { name:"Celebrity Apex",           line:"Celebrity",       cls:"Edge",    ports:["Port Canaveral"],                    nights:"4–7",  nightMin:4,  nightMax:7,  review:7.9, launched:2021, kidScore:5,  priceNight:185, pax:2910, gt:130818, kidType:"adults", itin:"Key West · Nassau · Bimini · Grand Turk · Puerto Plata · St. Thomas", notes:"Port Canaveral homeport (returns Oct 2026); 4- and 7-night Key West & Bahamas; Eden restaurant standout" },
-  { name:"Celebrity Edge",           line:"Celebrity",       cls:"Edge",    ports:["Fort Lauderdale","Miami"],           nights:"7",    nightMin:7,  nightMax:7,  review:7.6, launched:2018, kidScore:5,  priceNight:210, pax:2918, gt:130818, kidType:"adults", sailed:true, itin:"Not in Caribbean this season", notes:"2026-27 deployed to Alaska + Australia/NZ — not sailing Caribbean from Florida this season. The family sailed this ship — 7-night Alaska Dawes Glacier cruise, Seattle round-trip, Jul 25–Aug 1 2025 (res #8700413, cabin 8113). Strongly positive experience: Eden, Magic Carpet, Fine Cut Steakhouse, Le Petit Chef were highlights." },
+  { name:"Celebrity Edge",           line:"Celebrity",       cls:"Edge",    ports:["Fort Lauderdale","Miami"], portTiming:"Normally splits Fort Lauderdale/Miami Caribbean sailings; this season deployed to Alaska + Australia/NZ instead (see Notes) — not sailing from either homeport right now",           nights:"7",    nightMin:7,  nightMax:7,  review:7.6, launched:2018, kidScore:5,  priceNight:210, pax:2918, gt:130818, kidType:"adults", sailed:true, itin:"Not in Caribbean this season", notes:"2026-27 deployed to Alaska + Australia/NZ — not sailing Caribbean from Florida this season. The family sailed this ship — 7-night Alaska Dawes Glacier cruise, Seattle round-trip, Jul 25–Aug 1 2025 (res #8700413, cabin 8113). Strongly positive experience: Eden, Magic Carpet, Fine Cut Steakhouse, Le Petit Chef were highlights." },
   { name:"Celebrity Eclipse",        line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale"],                   nights:"9–12", nightMin:9,  nightMax:12, review:8.5, launched:2010, kidScore:5,  priceNight:125, pax:2850, gt:122000, kidType:"adults", itin:"Eastern (8n): Antigua · St. Maarten · San Juan · Puerto Plata; Western (6n): Grand Cayman · Cozumel · Nassau; Southern (12n): Full Southern Caribbean", notes:"Fort Lauderdale 9-12 night Caribbean; ABC Islands, Jamaica, Grand Cayman, Mexico; longest standard Celebrity itineraries from Florida" },
-  { name:"Celebrity Silhouette",     line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale","Cape Liberty"],    nights:"6–11", nightMin:6,  nightMax:11, review:8.2, launched:2011, kidScore:6,  priceNight:140, pax:2886, gt:122400, kidType:"adults", itin:"FLL (6n): Jamaica · Grand Cayman · Cozumel; FLL (8n): Aruba · Curaçao · Bonaire; CLB: Bermuda", notes:"Fort Lauderdale 6-8 night Caribbean (ABC Islands, Jamaica, Grand Cayman); Bermuda from Cape Liberty NJ" },
+  { name:"Celebrity Silhouette",     line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale","Cape Liberty"], portTiming:"Fort Lauderdale (most of the year); Cape Liberty Bermuda sailings are seasonal (typically spring–fall) — exact 2026–27 dates not yet confirmed in this data",    nights:"6–11", nightMin:6,  nightMax:11, review:8.2, launched:2011, kidScore:6,  priceNight:140, pax:2886, gt:122400, kidType:"adults", itin:"FLL (6n): Jamaica · Grand Cayman · Cozumel; FLL (8n): Aruba · Curaçao · Bonaire; CLB: Bermuda", notes:"Fort Lauderdale 6-8 night Caribbean (ABC Islands, Jamaica, Grand Cayman); Bermuda from Cape Liberty NJ" },
   { name:"Celebrity Reflection",     line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale"],                   nights:"3–4",  nightMin:3,  nightMax:4,  review:8.4, launched:2012, kidScore:6,  priceNight:145, pax:3046, gt:126000, kidType:"adults", itin:"CocoCay · Bimini · Nassau · Key West", notes:"Year-round 3-4 night weekend getaways from Fort Lauderdale; CocoCay, Bimini, Nassau, Key West" },
   { name:"Celebrity Equinox",        line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale"],                   nights:"7–14", nightMin:7,  nightMax:14, review:8.6, launched:2009, kidScore:5,  priceNight:210, pax:2850, gt:122400, kidType:"adults", itin:"Not in Caribbean this season", notes:"2026-27 deployed to South America/Antarctica + Mediterranean — not sailing Caribbean from Florida this season" },
 
@@ -516,6 +594,40 @@ const LINE_SHORT = { "Royal Caribbean": "RC", "Celebrity": "Celebrity", "Norwegi
 
 let sortKey = 'value', sortDir = -1;
 
+// Multi-select filters (Cruise Line, Home Port) — Set of selected values per control.
+// Empty set = no filter applied (matches everything), same as the old "All" option.
+const msState = { msLine: new Set(), msPort: new Set() };
+const MS_DEFAULT_LABEL = { msLine: 'All Lines', msPort: 'All Ports' };
+
+function toggleMS(id) {
+  const thisMs = document.getElementById(id);
+  document.querySelectorAll('.ms.open').forEach(el => { if (el.id !== id) el.classList.remove('open'); });
+  thisMs.classList.toggle('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.ms')) document.querySelectorAll('.ms.open').forEach(el => el.classList.remove('open'));
+});
+function onMSChange(id) {
+  const set = msState[id];
+  set.clear();
+  document.querySelectorAll('#' + id + ' input[type=checkbox]:checked').forEach(cb => set.add(cb.value));
+  updateMSLabel(id);
+  render();
+}
+function clearMS(id) {
+  document.querySelectorAll('#' + id + ' input[type=checkbox]').forEach(cb => cb.checked = false);
+  msState[id].clear();
+  updateMSLabel(id);
+  render();
+}
+function updateMSLabel(id) {
+  const set = msState[id];
+  const btn = document.querySelector('#' + id + ' .ms-toggle');
+  if (set.size === 0) btn.textContent = MS_DEFAULT_LABEL[id];
+  else if (set.size === 1) btn.textContent = [...set][0];
+  else btn.textContent = set.size + ' selected';
+}
+
 function setSort(k) {
   if (sortKey === k) { sortDir *= -1; } else { sortKey = k; sortDir = -1; }
   document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
@@ -525,16 +637,18 @@ function setSort(k) {
 }
 
 function render() {
-  const fLine = document.getElementById('fLine').value;
-  const fPort = document.getElementById('fPort').value;
+  const selLines = msState.msLine;
+  const selPorts = msState.msPort;
   const fKids = document.getElementById('fKids').value;
   const fNights = document.getElementById('fNights').value;
   const fClass = document.getElementById('fClass').value;
   const fDrive = document.getElementById('fDrive').value;
 
   let data = allShips.filter(s => {
-    if (fLine && s.line !== fLine) return false;
-    if (fPort && !s.ports.includes(fPort)) return false;
+    if (selLines.size && !selLines.has(s.line)) return false;
+    // OR logic across selected ports: a ship matches if it sails from ANY of them
+    // (so picking Galveston + New Orleans surfaces every drive-friendly ship at once).
+    if (selPorts.size && !s.ports.some(p => selPorts.has(p))) return false;
     if (fKids === 'family' && s.kidType === 'adults') return false;
     if (fKids === 'adults' && s.kidType === 'family') return false;
     if (fNights === 'short' && s.nightMax > 5) return false;
@@ -542,7 +656,7 @@ function render() {
     if (fNights === 'long' && s.nightMin < 9) return false;
     if (fClass && !s.cls.includes(fClass)) return false;
     if (fDrive === 'yes' && !s.ports.includes('Galveston') && !s.ports.includes('New Orleans')) return false;
-    if (fDrive === 'no' && s.ports.every(p => p === 'Galveston' || p === 'New Orleans')) return false;
+    if (fDrive === 'no' && s.ports.some(p => p === 'Galveston' || p === 'New Orleans')) return false;
     return true;
   });
 
@@ -597,6 +711,10 @@ function render() {
     <tr class="detail-row">
       <td colspan="13">
         <div class="detail-panel">
+          ${s.ports.length > 1 ? `<div>
+            <div class="detail-label ports-label">Home Ports</div>
+            <div class="detail-text">${s.portTiming || 'Sails from ' + s.ports.join(' and ') + ' — exact seasonal split not yet confirmed in this data.'}</div>
+          </div>` : ''}
           <div>
             <div class="detail-label">Itineraries</div>
             <div class="detail-text">${s.itin}</div>
