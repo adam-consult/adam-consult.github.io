@@ -213,6 +213,12 @@
   }
   .ms-option:hover { background: var(--gold-pale); }
   .ms-option input { accent-color: var(--gold-deep); cursor: pointer; }
+  /* Greyed out when 0 ships could match this option given the OTHER filters currently
+     applied — e.g. picking Galveston as Home Port dims every Ports of Call option no
+     Galveston ship actually visits. Never applied to an already-checked box. */
+  .ms-option-disabled { color: var(--muted); cursor: not-allowed; opacity: 0.55; }
+  .ms-option-disabled:hover { background: none; }
+  .ms-option-disabled input { cursor: not-allowed; }
   .ms-clear {
     display: block;
     width: 100%;
@@ -768,32 +774,61 @@ const NIGHT_BUCKETS = {
   week:  s => s.nightMin <= 8 && s.nightMax >= 6,
   long:  s => s.nightMin >= 9
 };
+const driveClass = s => (s.ports.some(p => p === 'Galveston' || p === 'New Orleans') ? 'yes' : 'no');
+
+// One test function per filter group — the single source of truth for both the actual
+// filtering below AND the "grey out options that can't produce a result" pass that runs
+// after every render. Keeping these in one place means the two can never drift apart.
+const FILTER_SPECS = [
+  { key: 'msLine',   test: (s, v) => s.line === v },
+  { key: 'msPort',   test: (s, v) => s.ports.includes(v) },
+  { key: 'msStops',  test: (s, v) => (s.stops || []).includes(v) },
+  { key: 'msKids',   test: (s, v) => s.kidType === v },
+  { key: 'msNights', test: (s, v) => NIGHT_BUCKETS[v](s) },
+  { key: 'msClass',  test: (s, v) => s.cls.includes(v) },
+  { key: 'msDrive',  test: (s, v) => driveClass(s) === v }
+];
+
+// Does ship s satisfy group `key`'s own current selections (OR within the group; true if
+// nothing is checked in that group)?
+function groupPasses(s, key) {
+  const sel = msState[key];
+  if (!sel.size) return true;
+  const spec = FILTER_SPECS.find(f => f.key === key);
+  return [...sel].some(v => spec.test(s, v));
+}
+
+// Does ship s satisfy every group's filter EXCEPT `skipKey` (pass null/undefined to apply
+// all of them — that's the real "is this ship shown at all" test used by render()).
+function matchesAllExcept(s, skipKey) {
+  return FILTER_SPECS.every(f => f.key === skipKey || groupPasses(s, f.key));
+}
+
+// After checking more boxes, options in OTHER groups that can no longer match anything are
+// greyed out and disabled (never a box that's already checked — unchecking should always
+// stay possible). Available-count is computed against "every other group's current filters,
+// ignoring this group's own selections" — the standard faceted-search convention — so
+// checking a second box in the SAME group never disables the first.
+function updateFacetAvailability() {
+  FILTER_SPECS.forEach(({ key, test }) => {
+    const panel = document.getElementById(key);
+    if (!panel) return;
+    const others = allShips.filter(s => matchesAllExcept(s, key));
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      const optionEl = cb.closest('.ms-option');
+      if (cb.checked) { cb.disabled = false; optionEl.classList.remove('ms-option-disabled'); return; }
+      const available = others.some(s => test(s, cb.value));
+      cb.disabled = !available;
+      optionEl.classList.toggle('ms-option-disabled', !available);
+    });
+  });
+}
 
 function render() {
-  const selLines = msState.msLine;
-  const selPorts = msState.msPort;
-  const selStops = msState.msStops;
-  const selKids = msState.msKids;
-  const selNights = msState.msNights;
-  const selClass = msState.msClass;
-  const selDrive = msState.msDrive;
-
   // Every multi-select here follows the same rule: no boxes checked = no filtering;
   // checking more boxes only ever broadens or holds steady the result set (never narrows
   // further per additional check), which is what people expect from checkboxes.
-  let data = allShips.filter(s => {
-    if (selLines.size && !selLines.has(s.line)) return false;
-    if (selPorts.size && !s.ports.some(p => selPorts.has(p))) return false;
-    if (selStops.size && !(s.stops || []).some(p => selStops.has(p))) return false;
-    if (selKids.size && !selKids.has(s.kidType)) return false;
-    if (selNights.size && ![...selNights].some(k => NIGHT_BUCKETS[k](s))) return false;
-    if (selClass.size && ![...selClass].some(c => s.cls.includes(c))) return false;
-    if (selDrive.size) {
-      const drivesFromAustin = s.ports.some(p => p === 'Galveston' || p === 'New Orleans') ? 'yes' : 'no';
-      if (!selDrive.has(drivesFromAustin)) return false;
-    }
-    return true;
-  });
+  let data = allShips.filter(s => matchesAllExcept(s, null));
 
   const keyMap = { name:'name', line:'line', class:'cls', port:(s)=>s.ports[0], nights:'nightMin', pax:'pax', space:'spaceRatio', review:'review', age:'launched', kids:'kidScore', price:'priceNight', value:'value' };
   data.sort((a,b) => {
@@ -862,6 +897,8 @@ function render() {
       </td>
     </tr>`;
   }).join('');
+
+  updateFacetAvailability();
 }
 
 function toggleDetail(row) {
