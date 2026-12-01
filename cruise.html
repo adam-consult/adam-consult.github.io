@@ -507,16 +507,19 @@
 
   <section class="filters-section galveston-shortlist" id="galveston-sailings" aria-labelledby="galveston-heading">
     <h2 id="galveston-heading" tabindex="-1">Find a Galveston cruise</h2>
-    <p>April–May 2027 shortlist · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
+    <p>Selected 2027 Galveston departures · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
+    <p class="sailing-note">Answer any of the questions to narrow the list, then select up to three sailings to compare.</p>
     <div id="sailing-controls">
     <div class="sailing-controls">
-      <label>Departs on or after <input type="date" name="from"></label>
-      <label>Departs on or before <input type="date" name="to"></label>
-      <label>Nights <select name="nights"><option value="">Any length</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>When can you go? <select name="month"><option value="">Any departure month</option></select></label>
+      <label>How long do you want to sail? <select name="nights"><option value="">Any length</option><option value="4-5">4–5 nights</option><option value="6-8">6–8 nights</option></select></label>
+      <label>Which ship interests you? <select name="ship"><option value="">Any ship</option></select></label>
     </div>
     <details class="more-filters">
       <summary>More filters</summary>
       <div class="sailing-controls">
+        <label>Departs on or after <input type="date" name="from"></label>
+        <label>Departs on or before <input type="date" name="to"></label>
         <label>Max school days missed <select name="school"><option value="">Any</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
         <label>School days off <input name="daysOff" type="text" placeholder="2027-05-03" aria-describedby="school-days-note"></label>
         <label class="quotes-only"><input type="checkbox" name="quoted"> Only sailings with an entered quote</label>
@@ -572,6 +575,13 @@
         <p class="sailing-ports">Costa Maya and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a> offers games and activities.</p>
+      </li>
+      <li class="sailing-card" data-depart="2027-08-16" data-return="2027-08-22" data-nights="6">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-icon-IC06GAL-1251154778?currencyCode=USD&amp;sailDate=2027-08-16">Icon of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Aug 16–22 · 6 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note"><a href="https://www.royalcaribbean.com/cruise-ships/icon-of-the-seas">Surfside</a> has a carousel and splash play for younger kids.</p>
       </li>
     </ul>
     <section id="compare-sailings" aria-labelledby="compare-heading" hidden>
@@ -874,6 +884,7 @@ function setupSailingShopping() {
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const fields = ['Room quote incl. tax and fees', 'Gratuities', 'Driving', 'Parking', 'Hotel', 'Drinks', 'Dining', 'Wi-Fi', 'Excursions'];
   const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const monthYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   let lastFilterSummary = '';
   const sailings = [...document.querySelectorAll('.sailing-card')].map(card => {
     const ship = card.querySelector('h3').textContent;
@@ -933,8 +944,12 @@ function setupSailingShopping() {
       renderComparison();
       update();
     });
-    return { card, title, dates, ports, price, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
+    return { card, ship, title, dates, ports, price, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
   });
+  const months = [...new Set(sailings.map(({ card }) => card.dataset.depart.slice(0, 7)))].sort();
+  for (const month of months) filters.month.add(new Option(monthYear.format(new Date(month + '-01')), month));
+  const ships = [...new Set(sailings.map(({ ship }) => ship))].sort((a, b) => a.localeCompare(b));
+  for (const ship of ships) filters.ship.add(new Option(ship, ship));
 
   function renderComparison() {
     const selected = sailings.filter(sailing => sailing.pick.checked);
@@ -1000,7 +1015,9 @@ function setupSailingShopping() {
     const labels = {
       from: filters.from.value && 'From ' + shortDate.format(new Date(filters.from.value)),
       to: filters.to.value && 'Through ' + shortDate.format(new Date(filters.to.value)),
-      nights: filters.nights.value && filters.nights.value + ' nights',
+      month: filters.month.value && filters.month.selectedOptions[0].textContent,
+      nights: filters.nights.value && filters.nights.selectedOptions[0].textContent,
+      ship: filters.ship.value,
       school: filters.school.value && 'Up to ' + filters.school.value + ' school days',
       daysOff: filters.daysOff.value.trim() && 'School days off entered',
       quoted: filters.quoted.checked && 'Sailings with quotes'
@@ -1014,7 +1031,7 @@ function setupSailingShopping() {
         else filters[key].value = '';
       }
       update();
-      filters.from.focus();
+      filters.month.focus();
     };
     const chip = (label, keys, clearAll = false) => {
       const button = document.createElement('button');
@@ -1032,8 +1049,9 @@ function setupSailingShopping() {
 
   function update() {
     const daysOff = new Set(filters.daysOff.value.split(',').map(date => date.trim()));
+    const [minNights, maxNights] = filters.nights.value.split('-').map(Number);
     let shown = 0;
-    for (const { card, inputs, output, school, comparisonCells, quotes } of sailings) {
+    for (const { card, ship, inputs, output, school, comparisonCells, quotes } of sailings) {
       const { depart, return: returnDate, nights } = card.dataset;
       const days = schoolDays(depart, returnDate, daysOff);
       school.textContent = days + ' estimated school ' + (days === 1 ? 'day' : 'days') + ' missed';
@@ -1048,7 +1066,9 @@ function setupSailingShopping() {
       card.hidden = Boolean(
         (filters.from.value && depart < filters.from.value) ||
         (filters.to.value && depart > filters.to.value) ||
-        (filters.nights.value && nights !== filters.nights.value) ||
+        (filters.month.value && !depart.startsWith(filters.month.value)) ||
+        (filters.nights.value && (Number(nights) < minNights || Number(nights) > maxNights)) ||
+        (filters.ship.value && ship !== filters.ship.value) ||
         (filters.school.value !== '' && days > Number(filters.school.value)) ||
         (filters.quoted.checked && ![...quotes.values()].some(quote => quote.hasQuote))
       );
