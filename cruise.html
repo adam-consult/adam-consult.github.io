@@ -111,11 +111,16 @@
     grid-template-columns: minmax(11rem, 1fr) minmax(10rem, 1.35fr) minmax(9rem, 1fr) auto;
     align-items: center; gap: 0.55rem 1rem; }
   .sailing-card[data-selected] { border-color: var(--line-rc); background: var(--paper); }
-  .sailing-card .trip-details { grid-column: 1 / -1; }
-  .sailing-card .trip-details summary, .budget-card summary, .more-filters summary, .reference-details summary {
+  .sailing-disclosures { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+  .sailing-disclosures details[open] { flex-basis: 100%; }
+  .sailing-card .trip-details summary, .ship-details summary, .budget-card summary, .more-filters summary, .reference-details summary {
     cursor: pointer; width: fit-content; line-height: 2;
   }
   .sailing-card .trip-details p + p { margin-top: 0.3rem; }
+  .ship-details summary { color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.15em; }
+  .ship-details-content { padding: 0.65rem 0.8rem; border-left: 2px solid var(--border-strong); }
+  .ship-details-content p + p { margin-top: 0.5rem; }
+  .ship-filter-overview { margin-top: 0.6rem; }
   .sailing-pick { display: flex; gap: 0.45rem; align-items: center; cursor: pointer; min-height: 2.75rem; }
   .sailing-pick input { width: 1.2rem; height: 1.2rem; accent-color: var(--line-rc); }
   .sailing-price strong { display: block; }
@@ -519,7 +524,10 @@
     <div class="sailing-controls">
       <label>When can you go? <select name="month"><option value="">Any departure month</option></select></label>
       <label>How long do you want to sail? <select name="nights"><option value="">Any length</option><option value="4-5">4–5 nights</option><option value="6-8">6–8 nights</option></select></label>
-      <label>Which ship interests you? <select name="ship"><option value="">Any ship</option></select></label>
+      <div>
+        <label>Which ship interests you? <select name="ship"><option value="">Any ship</option></select></label>
+        <div id="ship-filter-overview" class="ship-filter-overview" hidden></div>
+      </div>
     </div>
     <fieldset id="sailing-lines" class="sailing-lines">
       <legend>Which cruise lines? <span class="sailing-note">(Select any)</span></legend>
@@ -952,9 +960,44 @@ function cruiseBudget(values) {
   return cents / 100;
 }
 
-function setupSailingShopping() {
+function buildShipDetails(profile) {
+  const details = document.createElement('details');
+  details.className = 'ship-details';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Ship details';
+  summary.setAttribute('aria-label', 'Ship details for ' + profile.name);
+  const content = document.createElement('div');
+  content.className = 'ship-details-content sailing-note';
+  const addFact = (label, value) => {
+    if (!value) return;
+    const paragraph = document.createElement('p');
+    const heading = document.createElement('strong');
+    heading.textContent = label + ' ';
+    paragraph.append(heading, value);
+    content.append(paragraph);
+  };
+  addFact('Cruise line', profile.line);
+  if (profile.fleet) {
+    const { cls, launched, pax, kidScore, portTiming, ports, notes, highlight } = profile.fleet;
+    addFact('Onboard highlight', highlight);
+    addFact('Ship specs', cls + ' class · Launched ' + launched + ' · ' + pax.toLocaleString() + ' guests at double occupancy');
+    addFact('Planner family fit', kidScore + '/10');
+    addFact('Homeports and deployment', portTiming || ports.join(', '));
+    addFact('Fleet research notes', notes);
+  } else {
+    addFact('Onboard for families', profile.activities);
+    addFact('Fleet rating', 'Unavailable for this ship.');
+  }
+  details.append(summary, content);
+  return details;
+}
+
+function setupSailingShopping(fleet) {
   const controls = document.getElementById('sailing-controls');
   const filters = Object.fromEntries([...controls.querySelectorAll('input[name], select[name]')].map(control => [control.name, control]));
+  const filterOverview = document.getElementById('ship-filter-overview');
+  const fleetByName = new Map(fleet.map(ship => [ship.name, ship]));
+  const profiles = new Map();
   const lineOptions = document.querySelector('#sailing-lines .sailing-line-options');
   const count = document.getElementById('sailing-count');
   const results = document.querySelector('.sailing-grid');
@@ -972,12 +1015,16 @@ function setupSailingShopping() {
   const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   let lastFilterSummary = '';
+  let lastOverviewShip = '';
   const sailings = [...document.querySelectorAll('.sailing-card')].map(card => {
     const ship = card.querySelector('h3').textContent;
     const dates = card.querySelector('.sailing-dates');
     const departure = shortDate.format(new Date(card.dataset.depart));
     const title = ship + ' · ' + departure;
     const kids = card.querySelector(':scope > .sailing-note');
+    if (!profiles.has(ship)) {
+      profiles.set(ship, { name: ship, line: card.dataset.line, fleet: fleetByName.get(ship), activities: kids.textContent.trim() });
+    }
     const ports = card.querySelector('.sailing-ports').textContent;
     const price = card.querySelector('.sailing-price');
     const trip = document.createElement('details');
@@ -996,7 +1043,10 @@ function setupSailingShopping() {
     pick.type = 'checkbox';
     pick.setAttribute('aria-label', 'Select ' + title);
     pickLabel.append(pick, 'Select');
-    card.append(pickLabel, trip);
+    const disclosures = document.createElement('div');
+    disclosures.className = 'sailing-disclosures';
+    disclosures.append(trip, buildShipDetails(profiles.get(ship)));
+    card.append(pickLabel, disclosures);
 
     const budget = document.createElement('article');
     budget.className = 'budget-card';
@@ -1149,7 +1199,26 @@ function setupSailingShopping() {
     chips.replaceChildren(...buttons);
   }
 
+  function updateShipOverview() {
+    if (filters.ship.value === lastOverviewShip) return;
+    lastOverviewShip = filters.ship.value;
+    const profile = profiles.get(lastOverviewShip);
+    filterOverview.hidden = !profile;
+    if (!profile) {
+      filterOverview.replaceChildren();
+      return;
+    }
+    const overview = document.createElement('p');
+    overview.className = 'sailing-note';
+    const facts = [profile.line];
+    if (profile.fleet) facts.push('Family fit ' + profile.fleet.kidScore + '/10', profile.fleet.highlight || profile.fleet.cls + ' class');
+    else facts.push(profile.activities);
+    overview.textContent = facts.join(' · ');
+    filterOverview.replaceChildren(overview, buildShipDetails(profile));
+  }
+
   function update() {
+    updateShipOverview();
     const selectedLines = lineInputs.filter(input => input.checked).map(input => input.value);
     const hasSearchFilter = selectedLines.length > 0 ||
       ['month', 'nights', 'ship', 'from', 'to', 'school'].some(key => Boolean(filters[key].value)) || filters.quoted.checked;
@@ -1210,20 +1279,19 @@ function setupSailingShopping() {
   update();
 }
 
-if (typeof document !== 'undefined') setupSailingShopping();
 </script>
 <script>
 const ships = [
-  { name:"Icon of the Seas",        line:"Royal Caribbean", cls:"Icon",    ports:["Miami","Galveston"], portTiming:"Miami (through Aug 7, 2027) → Galveston (from Aug 16, 2027 onward)",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.4, launched:2024, kidScore:10, priceNight:170, pax:5610, gt:250800, kidType:"family", itin:"MIA (through Aug 2027): Eastern — CocoCay · Puerto Plata · San Juan · St. Thomas · St. Maarten; Western — CocoCay · Costa Maya · Cozumel · Roatán; GAL (from Aug 16, 2027): 6-7n Costa Maya · Roatán · Cozumel; 8n adds CocoCay", notes:"Departs Miami Aug 7, 2027; arrives and begins Galveston sailings Aug 16, 2027 — first Icon-class ship to homeport in Texas; interior fares starting ~$1,202/pp for early Galveston sailings; dedicated Surfside family neighborhood, largest waterpark at sea, highest kid focus of any RC ship — would meaningfully upgrade the family's drive-port option once it arrives" , stops:["CocoCay","Puerto Plata","San Juan","St. Thomas","St. Maarten","Costa Maya","Cozumel","Roatan"] },
+  { name:"Icon of the Seas",        line:"Royal Caribbean", highlight:"Surfside carousel and splash play", cls:"Icon",    ports:["Miami","Galveston"], portTiming:"Miami (through Aug 7, 2027) → Galveston (from Aug 16, 2027 onward)",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.4, launched:2024, kidScore:10, priceNight:170, pax:5610, gt:250800, kidType:"family", itin:"MIA (through Aug 2027): Eastern — CocoCay · Puerto Plata · San Juan · St. Thomas · St. Maarten; Western — CocoCay · Costa Maya · Cozumel · Roatán; GAL (from Aug 16, 2027): 6-7n Costa Maya · Roatán · Cozumel; 8n adds CocoCay", notes:"Departs Miami Aug 7, 2027; arrives and begins Galveston sailings Aug 16, 2027 — first Icon-class ship to homeport in Texas; interior fares starting ~$1,202/pp for early Galveston sailings; dedicated Surfside family neighborhood, largest waterpark at sea, highest kid focus of any RC ship — would meaningfully upgrade the family's drive-port option once it arrives" , stops:["CocoCay","Puerto Plata","San Juan","St. Thomas","St. Maarten","Costa Maya","Cozumel","Roatan"] },
   { name:"Star of the Seas",         line:"Royal Caribbean", cls:"Icon",    ports:["Port Canaveral"],                    nights:"7",    nightMin:7,  nightMax:7,  review:8.5, launched:2025, kidScore:10, priceNight:205, pax:5610, gt:250800, kidType:"family", itin:"Eastern: CocoCay · St. Thomas · St. Kitts · St. Maarten; Western: CocoCay · Cozumel · Roatán · Costa Maya", notes:"Newest RC ship 2025; #1 ranked 2026; 7-night Eastern & Western Caribbean from Port Canaveral" , stops:["CocoCay","St. Thomas","St. Kitts","St. Maarten","Cozumel","Roatan","Costa Maya"] },
   { name:"Allure of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Miami"], portTiming:"Fort Lauderdale (May–Oct 2027) → Miami (Nov 2027 onward)",           nights:"6–8",  nightMin:6,  nightMax:8,  review:8.3, launched:2010, kidScore:9,  priceNight:115, pax:5400, gt:228081, kidType:"family", itin:"FLL (May–Oct 2027, 6-8n): Perfect Day CocoCay · Willemstad, Curaçao · Falmouth, Jamaica; MIA (Nov 2027+, 7n): Eastern & Western Caribbean", notes:"NOT a Galveston ship — only filled a short Mar–May 2026 gap between Harmony's departure and Symphony's arrival. Confirmed back in year-round Caribbean service from South Florida for 2027 (not Barcelona as earlier assumed — a single 2025 post-refit Med season doesn't appear to be continuing). $100M amplification completed Apr 2025 finally added waterslides (Perfect Storm, Supercell) and Splashaway Bay — was previously the only Oasis-class ship without them, kid score raised accordingly; flight required from Austin" , stops:["CocoCay","Curacao","Falmouth"] },
   { name:"Wonder of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Miami"],                             nights:"3–4",  nightMin:3,  nightMax:4,  review:6.8, launched:2022, kidScore:9,  priceNight:160, pax:5734, gt:236857, kidType:"family", itin:"CocoCay · Nassau", notes:"3-4 night Bahamas/CocoCay from Miami; Wonder Playscape; Suite Neighborhood; Lime & Coconut pool bar" , stops:["CocoCay","Nassau"] },
-  { name:"Symphony of the Seas",     line:"Royal Caribbean", cls:"Oasis",   ports:["Galveston","Fort Lauderdale"], portTiming:"Galveston through summer 2027; repositions to Fort Lauderdale in August 2027",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.6, launched:2018, kidScore:9,  priceNight:115, pax:5518, gt:228021, kidType:"family", itin:"GAL (6-7n): Costa Maya · Roatán · Cozumel; GAL (8n): CocoCay · Nassau", notes:"Confirmed Galveston sailings in spring 2027, including May 2 (6 nights). Repositions from Galveston to Fort Lauderdale in August 2027." , stops:["Costa Maya","Roatan","Cozumel","CocoCay","Nassau"] },
+  { name:"Symphony of the Seas",     line:"Royal Caribbean", highlight:"Splashaway Bay and AquaTheater", cls:"Oasis",   ports:["Galveston","Fort Lauderdale"], portTiming:"Galveston through summer 2027; repositions to Fort Lauderdale in August 2027",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.6, launched:2018, kidScore:9,  priceNight:115, pax:5518, gt:228021, kidType:"family", itin:"GAL (6-7n): Costa Maya · Roatán · Cozumel; GAL (8n): CocoCay · Nassau", notes:"Confirmed Galveston sailings in spring 2027, including May 2 (6 nights). Repositions from Galveston to Fort Lauderdale in August 2027." , stops:["Costa Maya","Roatan","Cozumel","CocoCay","Nassau"] },
   { name:"Harmony of the Seas",      line:"Royal Caribbean", cls:"Oasis",   ports:["Port Canaveral"],                    nights:"4–5",  nightMin:4,  nightMax:5,  review:8.1, launched:2016, kidScore:9,  priceNight:150, pax:5479, gt:226963, kidType:"family", itin:"4-5n: CocoCay · Nassau; 7n: San Juan · Puerto Plata · St. Thomas", notes:"Post dry-dock fall 2026; 4-5 night Bahamas from Port Canaveral; flight required from Austin" , stops:["CocoCay","Nassau","San Juan","Puerto Plata","St. Thomas"] },
   { name:"Utopia of the Seas",       line:"Royal Caribbean", cls:"Oasis",   ports:["Port Canaveral"],                    nights:"3–4",  nightMin:3,  nightMax:4,  review:7.4, launched:2024, kidScore:8,  priceNight:145, pax:5668, gt:236000, kidType:"family", itin:"CocoCay · Nassau · Bimini", notes:"3-4 night Bahamas getaways from Port Canaveral; party-leaning vibe; 20+ bars; flight required from Austin" , stops:["CocoCay","Nassau","Bimini"] },
   { name:"Oasis of the Seas",        line:"Royal Caribbean", cls:"Oasis",   ports:["Fort Lauderdale","Cape Liberty"], portTiming:"Fort Lauderdale (most of the year) → Cape Liberty (summer only, 7-night Bahamas)",    nights:"3–8",  nightMin:3,  nightMax:8,  review:8.2, launched:2009, kidScore:9,  priceNight:147, pax:5400, gt:226838, kidType:"family", itin:"FLL: Nassau · Falmouth · CocoCay; CLB: CocoCay · San Juan · Puerto Plata", notes:"Fort Lauderdale 6-8 night Caribbean + 3-4 night Bahamas late year; Cape Liberty 7-night Bahamas summer; renovated Oct 2024" , stops:["Nassau","Falmouth","CocoCay","San Juan","Puerto Plata"] },
   { name:"Odyssey of the Seas",      line:"Royal Caribbean", cls:"Quantum",  ports:["Cape Liberty"],                     nights:"7",    nightMin:7,  nightMax:7,  review:7.2, launched:2021, kidScore:6,  priceNight:135, pax:4180, gt:169116, kidType:"mixed",  itin:"CocoCay · Nassau · Falmouth · Grand Cayman · Aruba · Curaçao", notes:"Cape Liberty year-round 7-night Bahamas; iFly skydiving, NorthStar observatory; adult-leaning but capable family ship" , stops:["CocoCay","Nassau","Falmouth","Grand Cayman","Aruba","Curacao"] },
-  { name:"Liberty of the Seas",      line:"Royal Caribbean", cls:"Freedom",  ports:["Galveston","Fort Lauderdale"], portTiming:"Fort Lauderdale (until Oct 2026) → Galveston (from Oct 2026 through 2028+)",      nights:"4–5",  nightMin:4,  nightMax:5,  review:8.0, launched:2007, kidScore:9,  priceNight:140, pax:3634, gt:154407, kidType:"family", itin:"4n: Cozumel; 5n: Costa Maya · Cozumel", notes:"Royal Amplified 2026; Galveston from Oct 2026 through 2028+; 4-5 night Cozumel/Costa Maya" , stops:["Cozumel","Costa Maya"] },
+  { name:"Liberty of the Seas",      line:"Royal Caribbean", highlight:"Adventure Ocean Aquanauts for ages 3–5", cls:"Freedom",  ports:["Galveston","Fort Lauderdale"], portTiming:"Fort Lauderdale (until Oct 2026) → Galveston (from Oct 2026 through 2028+)",      nights:"4–5",  nightMin:4,  nightMax:5,  review:8.0, launched:2007, kidScore:9,  priceNight:140, pax:3634, gt:154407, kidType:"family", itin:"4n: Cozumel; 5n: Costa Maya · Cozumel", notes:"Royal Amplified 2026; Galveston from Oct 2026 through 2028+; 4-5 night Cozumel/Costa Maya" , stops:["Cozumel","Costa Maya"] },
   { name:"Independence of the Seas", line:"Royal Caribbean", cls:"Freedom",  ports:["Miami","Cape Liberty"], portTiming:"Miami (winter/spring) → Cape Liberty (summer)",             nights:"4–9",  nightMin:4,  nightMax:9,  review:7.7, launched:2008, kidScore:7,  priceNight:120, pax:3634, gt:154407, kidType:"family", itin:"MIA: Eastern & Western Caribbean; CLB (4n): Halifax only; CLB (9n): Boston · Portland, ME · Saint John, NB · Halifax, NS · Sydney, NS; also runs separate Bermuda sailings from Cape Liberty", notes:"Miami 7-night Caribbean winter/spring; Cape Liberty summer sailings June–Oct: Bermuda plus 4- and 9-night Canada/New England (confirmed via royalcaribbean.com, Aug 2026) — real option for a Canada trip, but flight required from Austin, no drive option, and colder-weather kid infrastructure is more limited than the Caribbean ships (laser tag, arcade — no waterslides/splash zone)", stops:["Bermuda","Boston Stop","Portland ME","Saint John NB","Halifax NS","Sydney NS"] },
   { name:"Adventure of the Seas",    line:"Royal Caribbean", cls:"Voyager",  ports:["Port Canaveral","Fort Lauderdale"], portTiming:"Port Canaveral (most of 2026) → Fort Lauderdale (late 2026 onward)", nights:"6–8",  nightMin:6,  nightMax:8,  review:7.9, launched:2001, kidScore:7,  priceNight:95, pax:3114, gt:137276, kidType:"family", itin:"Western (6n): Falmouth · Grand Cayman; Eastern (8n): San Juan · St. Thomas · St. Croix; Southern (8n): Aruba · Curaçao", notes:"Port Canaveral 6-8 night Caribbean most of 2026; repositions to Fort Lauderdale late year" , stops:["Falmouth","Grand Cayman","San Juan","St. Thomas","St. Croix","Aruba","Curacao"] },
   { name:"Mariner of the Seas",      line:"Royal Caribbean", cls:"Voyager",  ports:["Galveston","New Orleans","Barcelona"], portTiming:"Galveston (through Oct 2026) → New Orleans (Nov 2026–Apr 2027) → Barcelona/transatlantic (Apr–Oct 2027) → back to New Orleans (by Oct 2027)", nights:"4–18", nightMin:4,  nightMax:18, review:8.6, launched:2003, kidScore:7,  priceNight:135, pax:3344, gt:139863, kidType:"family", sailed:true, itin:"GAL (through Oct 2026, 4-5-7n): Costa Maya · Cozumel; NOL (Nov 2026–Apr 2027, 6-7-8n): Cozumel · Grand Cayman · Falmouth · Belize City; repositions to the Med Apr–Oct 2027 — transatlantic (14-18n) plus 7n Barcelona sailings to Spain/Morocco, then returns to New Orleans by Oct 2027", notes:"The family sailed this ship — 5-night Western Caribbean out of Galveston, May 25, 2026; earned Crown & Anchor Gold-track points, later transferred to Celebrity Captain's Club via Crown & Anchor Choice. Big change since: Mariner left Galveston for New Orleans in fall 2026, then spends summer 2027 in the Mediterranean before returning to New Orleans — no longer a pure Texas drive-port ship year-round" , stops:["Costa Maya","Cozumel","Grand Cayman","Falmouth","Belize City","Barcelona Stop"] },
@@ -1239,13 +1307,13 @@ const ships = [
   { name:"Celebrity Equinox",        line:"Celebrity",       cls:"Solstice",ports:["Fort Lauderdale"],                   nights:"7–14", nightMin:7,  nightMax:14, review:8.6, launched:2009, kidScore:5,  priceNight:210, pax:2850, gt:122400, kidType:"adults", itin:"Not in Caribbean this season", notes:"2026-27 deployed to South America/Antarctica + Mediterranean — not sailing Caribbean from Florida this season" , stops:[] },
 
   // MSC Cruises
-  { name:"MSC Seascape",             line:"MSC",             cls:"Seaside EVO", ports:["Galveston"],                      nights:"7",    nightMin:7,  nightMax:7,  review:5.8, launched:2022, kidScore:7,  priceNight:80, pax:4540, gt:170412, kidType:"mixed",  itin:"7n Western Caribbean: Roatán · Costa Maya · Cozumel", notes:"Year-round from Galveston's new Terminal 16 (opened Nov 2025); $130M+ new MSC-funded terminal; European cruise style — quieter than RC, less kids entertainment saturation; MSC has kids clubs (baby/mini/junior/teen) but program depth below RC/Disney. Guest reviews are notably polarized (Aug 2026 check: ~47% of Cruise Critic reviews Poor/Terrible) — worth reading a few actual reviews before booking rather than trusting the headline rating alone" , stops:["Roatan","Costa Maya","Cozumel"] },
+  { name:"MSC Seascape",             line:"MSC", highlight:"Mini Club for ages 3–6", cls:"Seaside EVO", ports:["Galveston"],                      nights:"7",    nightMin:7,  nightMax:7,  review:5.8, launched:2022, kidScore:7,  priceNight:80, pax:4540, gt:170412, kidType:"mixed",  itin:"7n Western Caribbean: Roatán · Costa Maya · Cozumel", notes:"Year-round from Galveston's new Terminal 16 (opened Nov 2025); $130M+ new MSC-funded terminal; European cruise style — quieter than RC, less kids entertainment saturation; MSC has kids clubs (baby/mini/junior/teen) but program depth below RC/Disney. Guest reviews are notably polarized (Aug 2026 check: ~47% of Cruise Critic reviews Poor/Terrible) — worth reading a few actual reviews before booking rather than trusting the headline rating alone" , stops:["Roatan","Costa Maya","Cozumel"] },
 
   // Norwegian Cruise Line
-  { name:"Norwegian Viva",           line:"Norwegian",       cls:"Prima",   ports:["Galveston"],                          nights:"7–14", nightMin:7,  nightMax:14, review:5.9, launched:2023, kidScore:6,  priceNight:110, pax:3215, gt:142500, kidType:"mixed",  itin:"7n: Cozumel · Costa Maya · Roatán · Harvest Caye; 14n: St. Thomas · Antigua · St. Maarten · San Juan · Puerto Plata · Grand Cayman · Cozumel · Great Stirrup Cay", notes:"Seasonal Galveston (Oct–Apr); NCL's second Prima-class ship (2023); go-kart speedway, 360° Ocean Boulevard promenade; 'Free at Sea' promo bundles drinks + dining credits — factor into cost comparison; adult-forward brand, kids programs available but not the focus. Guest reviews are notably polarized (Aug 2026 check: ratings nearly evenly split Excellent through Terrible) — spot-check current reviews before booking" , stops:["Cozumel","Costa Maya","Roatan","Harvest Caye","St. Thomas","Antigua","St. Maarten","San Juan","Puerto Plata","Grand Cayman","Great Stirrup Cay"] },
+  { name:"Norwegian Viva",           line:"Norwegian", highlight:"Kids’ aqua park and Ocean Boulevard promenade", cls:"Prima",   ports:["Galveston"],                          nights:"7–14", nightMin:7,  nightMax:14, review:5.9, launched:2023, kidScore:6,  priceNight:110, pax:3215, gt:142500, kidType:"mixed",  itin:"7n: Cozumel · Costa Maya · Roatán · Harvest Caye; 14n: St. Thomas · Antigua · St. Maarten · San Juan · Puerto Plata · Grand Cayman · Cozumel · Great Stirrup Cay", notes:"Seasonal Galveston (Oct–Apr); NCL's second Prima-class ship (2023); go-kart speedway, 360° Ocean Boulevard promenade; 'Free at Sea' promo bundles drinks + dining credits — factor into cost comparison; adult-forward brand, kids programs available but not the focus. Guest reviews are notably polarized (Aug 2026 check: ratings nearly evenly split Excellent through Terrible) — spot-check current reviews before booking" , stops:["Cozumel","Costa Maya","Roatan","Harvest Caye","St. Thomas","Antigua","St. Maarten","San Juan","Puerto Plata","Grand Cayman","Great Stirrup Cay"] },
 
   // Disney Cruise Line
-  { name:"Disney Magic",             line:"Disney",          cls:"Magic",   ports:["Galveston"],                          nights:"4–7",  nightMin:4,  nightMax:7,  review:8.4, launched:1998, kidScore:10, priceNight:205, pax:2400, gt:83000,  kidType:"family", itin:"Western Caribbean: Cozumel · Progreso (Mexico); Bahamian: Nassau · Castaway Cay (Disney private island)", notes:"Seasonal Galveston (Nov 2026–Apr 2027); 4-, 5-, 7-night sailings; oldest ship in this comparison (1998) — but Disney brand experience, character immersion, and kid-specific programming compensate; significantly higher price point than RC; a newer/larger Disney ship confirmed for Galveston year-round 2027" , stops:["Cozumel","Progreso","Nassau","Castaway Cay"] },
+  { name:"Disney Magic",             line:"Disney", highlight:"Disney characters and kids’ programming", cls:"Magic",   ports:["Galveston"],                          nights:"4–7",  nightMin:4,  nightMax:7,  review:8.4, launched:1998, kidScore:10, priceNight:205, pax:2400, gt:83000,  kidType:"family", itin:"Western Caribbean: Cozumel · Progreso (Mexico); Bahamian: Nassau · Castaway Cay (Disney private island)", notes:"Seasonal Galveston (Nov 2026–Apr 2027); 4-, 5-, 7-night sailings; oldest ship in this comparison (1998) — but Disney brand experience, character immersion, and kid-specific programming compensate; significantly higher price point than RC; a newer/larger Disney ship confirmed for Galveston year-round 2027" , stops:["Cozumel","Progreso","Nassau","Castaway Cay"] },
 
   // --- MSC, Norwegian & Disney fleet expansion (added Aug 26, 2026) ---
   // Review scores computed the same way as the rest of the fleet: actual Cruise Critic guest
@@ -1508,6 +1576,7 @@ function toggleDetail(row) {
 document.getElementById('fleet-nav-link').addEventListener('click', () => {
   document.getElementById('fleet-explorer').open = true;
 });
+setupSailingShopping(allShips);
 render();
 </script>
 </body>
