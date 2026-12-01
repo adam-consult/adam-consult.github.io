@@ -84,14 +84,65 @@
     font: 1.8rem 'DM Serif Display', serif;
     margin-bottom: 0.5rem;
   }
+  .planner-nav, .shopping-actions, .active-filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;
+  }
+  .planner-nav a, .shopping-actions a { color: inherit; text-underline-offset: 0.2em; }
+  .planner-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .shopping-actions { margin: 0.75rem 0; }
+  .active-filters:empty { display: none; }
+  .shopping-button, .active-filters button {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong);
+    font: inherit; padding: 0.45rem 0.7rem; min-height: 2.75rem; cursor: pointer;
+  }
+  .shopping-button.primary { background: var(--ink); color: white; border-color: var(--ink); }
+  .shopping-button:disabled { opacity: 0.55; cursor: default; }
+  .shopping-button:focus-visible, .planner-nav a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--line-rc); outline-offset: 3px;
+  }
   .sailing-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
     gap: 0.75rem;
     list-style: none;
     margin: 1rem 0;
   }
-  .sailing-card { border: 1px solid var(--border); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .sailing-card { border: 1px solid var(--border); padding: 0.85rem 1rem; display: grid;
+    grid-template-columns: minmax(11rem, 1fr) minmax(10rem, 1.35fr) minmax(9rem, 1fr) auto;
+    align-items: center; gap: 0.55rem 1rem; }
+  .sailing-card[data-selected] { border-color: var(--line-rc); background: var(--paper); }
+  .sailing-card .trip-details { grid-column: 1 / -1; }
+  .sailing-card .trip-details summary, .budget-card summary, .more-filters summary, .reference-details summary {
+    cursor: pointer; width: fit-content; line-height: 2;
+  }
+  .sailing-card .trip-details p + p { margin-top: 0.3rem; }
+  .sailing-pick { display: flex; gap: 0.45rem; align-items: center; cursor: pointer; min-height: 2.75rem; }
+  .sailing-pick input { width: 1.2rem; height: 1.2rem; accent-color: var(--line-rc); }
+  .sailing-price strong { display: block; }
+  .comparison-scroll { overflow: auto; margin: 1rem 0; }
+  .comparison-scroll table { min-width: 32rem; font-size: 0.95rem; }
+  .comparison-scroll th, .comparison-scroll td { vertical-align: top; white-space: normal; cursor: auto; }
+  .comparison-scroll tbody th { text-transform: none; font-size: 0.9rem; letter-spacing: normal; border-bottom: 1px solid var(--border); }
+  .comparison-mobile-note { display: none; }
+  .budget-grid, .experience-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0.8rem; }
+  .budget-card, .experience-card { padding: 1rem; border: 1px solid var(--border); }
+  .budget-card output { display: block; margin-top: 0.5rem; font-weight: 600; color: var(--gold-deep); }
+  .budget-card > label { display: grid; gap: 0.3rem; margin: 0.65rem 0; }
+  .experience-card p { margin-top: 0.55rem; }
+  .planner-section { line-height: 1.55; }
+  .planner-section h2 { font: 1.8rem 'DM Serif Display', serif; margin-bottom: 0.55rem; }
+  .reference-details { margin-bottom: 1rem; }
+  .fleet-table { min-width: 0; }
+  .fleet-table th[data-extra], .fleet-table td[data-extra] { display: none; }
+  .fleet-detail-button { font-size: 0.85rem; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .sailing-card { grid-template-columns: minmax(0, 1fr); }
+    .comparison-scroll table { min-width: 32rem; }
+    .comparison-mobile-note { display: block; }
+    .comparison-scroll thead { display: table-header-group; }
+    .comparison-scroll tbody { display: table-row-group; }
+    .comparison-scroll th, .comparison-scroll td { padding: 0.45rem; overflow-wrap: anywhere; font-size: 0.8rem; }
+    .comparison-scroll tbody th { font-size: 0.8rem; }
+  }
   .sailing-card[hidden] { display: none; }
   .sailing-card h3 { font-size: 1.1rem; }
   .galveston-shortlist a { color: var(--ink-2); text-underline-offset: 0.15em; }
@@ -444,68 +495,120 @@
 <div class="masthead">
   <div class="masthead-eyebrow">McKinstrie Family</div>
   <h1>Cruise <em>Planner</em></h1>
-  <p class="masthead-sub">Royal Caribbean · Celebrity · MSC · Norwegian · Disney — ranked by value, reviews, and family fit for a 4–5 year old.</p>
-  <div class="masthead-stats"><b>42</b> ships rated <span class="sep">·</span><b>7</b> home ports <span class="sep">·</span><b>43</b> ports of call <span class="sep">·</span><b>2026–27</b> season</div>
+  <p class="masthead-sub">Compare Galveston departures, estimate trip costs, and see what we learned onboard.</p>
+  <nav class="planner-nav" aria-label="Cruise planner">
+    <a href="#galveston-sailings">Find a cruise</a>
+    <a href="#firsthand">Our past cruises</a>
+    <a href="#explore-ships">Explore ships</a>
+  </nav>
 </div>
 
-<div class="main">
+<main class="main">
 
   <section class="filters-section galveston-shortlist" id="galveston-sailings" aria-labelledby="galveston-heading">
-    <h2 id="galveston-heading">Galveston sailings to price</h2>
-    <p>Spring 2027 shortlist · Checked <time datetime="2026-12-01">Dec 1, 2026</time>. Start with Breeze for a four-night trip, Liberty for two Mexico stops in five nights, or compare Symphony and Seascape for a longer trip.</p>
-    <div class="sailing-controls" id="sailing-controls">
+    <h2 id="galveston-heading" tabindex="-1">Find a Galveston cruise</h2>
+    <p>April–May 2027 shortlist · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
+    <div id="sailing-controls">
+    <div class="sailing-controls">
       <label>Departs on or after <input type="date" name="from"></label>
       <label>Departs on or before <input type="date" name="to"></label>
       <label>Nights <select name="nights"><option value="">Any length</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-      <label>Max school days missed <select name="school"><option value="">Any</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <label>Cabin category <select name="cabin"><option>Interior</option><option>Ocean view</option><option>Balcony</option><option>Suite</option></select></label>
-      <label class="quotes-only"><input type="checkbox" name="quoted"> Only sailings with a quote in this category</label>
-      <label for="school-days-off">School days off <input id="school-days-off" name="daysOff" type="text" placeholder="2027-05-31" aria-describedby="school-days-note"></label>
     </div>
-    <p class="sailing-note" id="school-days-note">School days count weekdays from departure through return, inclusive. Subtract holidays and breaks by entering dates as YYYY-MM-DD, separated by commas.</p>
-    <p class="sailing-note">Enter the room quote for two adults and one child, including taxes and fees. Use USD totals for the whole party and trip. Blank extras count as zero. Add each expense once, including any travel day before departure if it affects your budget. Quotes stay in this tab until you reload.</p>
-    <p id="sailing-count" role="status"></p>
+    <details class="more-filters">
+      <summary>More filters</summary>
+      <div class="sailing-controls">
+        <label>Max school days missed <select name="school"><option value="">Any</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>School days off <input name="daysOff" type="text" placeholder="2027-05-03" aria-describedby="school-days-note"></label>
+        <label class="quotes-only"><input type="checkbox" name="quoted"> Only sailings with an entered quote</label>
+      </div>
+      <p class="sailing-note" id="school-days-note">School days are estimated from weekdays, including departure and return. Enter days off as YYYY-MM-DD, separated by commas.</p>
+    </details>
+    </div>
+    <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
+    <div class="shopping-actions">
+      <p id="sailing-count" role="status"></p>
+      <button type="button" class="shopping-button primary" id="show-comparison" disabled>Compare sailings</button>
+      <p class="sailing-note" id="selection-status" role="status">Pick up to 3 sailings to compare. Pick 1 to estimate a trip.</p>
+    </div>
     <ul class="sailing-grid">
       <li class="sailing-card" data-depart="2027-04-29" data-return="2027-05-03" data-nights="4">
         <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?currency=USD&amp;sailDate=04292027">Carnival Breeze</a></h3>
-        <p>Apr 29–May 3 · 4 nights · 2 sea days</p>
-        <p>Cozumel. Shortest trip on the list. Advertised from $952 for two sharing.</p>
+        <p class="sailing-dates" data-sea-days="2">Apr 29–May 3 · 4 nights</p>
+        <p class="sailing-ports">Cozumel</p>
+        <p class="sailing-price"><strong>From $952 for two</strong><span class="sailing-note">Advertised Dec 1, 2026</span></p>
         <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
       </li>
       <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-08" data-nights="6">
         <h3><a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-symphony-SY06GAL-1251154330?currencyCode=USD&amp;sailDate=2027-05-02">Symphony of the Seas</a></h3>
-        <p>May 2–8 · 6 nights · 2 sea days</p>
-        <p>Costa Maya, Roatán and Cozumel. Same stops as Seascape in one fewer night.</p>
+        <p class="sailing-dates" data-sea-days="2">May 2–8 · 6 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a> add options on sea days.</p>
       </li>
       <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7">
         <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
-        <p>May 2–9 · 7 nights · 3 sea days</p>
-        <p>Costa Maya, Roatán and Cozumel. Extra sea day versus Symphony. Select the May 2 departure on MSC’s site.</p>
+        <p class="sailing-dates" data-sea-days="3">May 2–9 · 7 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–6: <a href="https://www.msccruisesusa.com/on-board/cruise-for-kids/clubs">Mini Club</a> with LEGO play.</p>
       </li>
       <li class="sailing-card" data-depart="2027-05-15" data-return="2027-05-23" data-nights="8">
         <h3><a href="https://www.carnival.com/itinerary/8-day-the-bahamas-cruise/galveston/jubilee/8-days/ba8?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05152027">Carnival Jubilee</a></h3>
-        <p>May 15–23 · 8 nights · 4 sea days</p>
-        <p>Celebration Key, Half Moon Cay and Nassau. Advertised from $1,892 for two sharing.</p>
+        <p class="sailing-dates" data-sea-days="4">May 15–23 · 8 nights</p>
+        <p class="sailing-ports">Celebration Key, Half Moon Cay and Nassau</p>
+        <p class="sailing-price"><strong>From $1,892 for two</strong><span class="sailing-note">Advertised Dec 1, 2026</span></p>
         <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
       <li class="sailing-card" data-depart="2027-05-23" data-return="2027-05-29" data-nights="6">
         <h3><a href="https://www.carnival.com/itinerary/6-day-western-caribbean-cruise/galveston/jubilee/6-days/wcp?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05232027">Carnival Jubilee</a></h3>
-        <p>May 23–29 · 6 nights · 3 sea days</p>
-        <p>Cozumel and Roatán. Same length as Symphony with one fewer port stop.</p>
+        <p class="sailing-dates" data-sea-days="3">May 23–29 · 6 nights</p>
+        <p class="sailing-ports">Cozumel and Roatán</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
       <li class="sailing-card" data-depart="2027-05-24" data-return="2027-05-29" data-nights="5">
         <h3><a href="https://www.royalcaribbean.com/itinerary/5-night-western-caribbean-getaway-from-galveston-on-liberty-LB05W733?country=USA&amp;groupId=LB05GAL-2956042566&amp;packageCode=LB05W733&amp;sailDate=2027-05-24">Liberty of the Seas</a></h3>
-        <p>May 24–29 · 5 nights · 2 sea days</p>
-        <p>Costa Maya and Cozumel. Two Mexico port days on a shorter trip.</p>
+        <p class="sailing-dates" data-sea-days="2">May 24–29 · 5 nights</p>
+        <p class="sailing-ports">Costa Maya and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a> offers games and activities.</p>
       </li>
     </ul>
-    <p class="sailing-note">Advertised fares are two-guest snapshots. Check cabin availability, youth program requirements and water attraction restrictions with the cruise line.</p>
+    <section id="compare-sailings" aria-labelledby="compare-heading" hidden>
+      <h2 id="compare-heading" tabindex="-1">Compare selected sailings</h2>
+      <p class="sailing-note comparison-mobile-note">Scroll the comparison table to see all selected sailings.</p>
+      <div id="comparison-table" class="comparison-scroll" role="region" aria-label="Sailing comparison" tabindex="0"></div>
+      <details id="trip-estimates" class="reference-details">
+        <summary>Estimate trip cost</summary>
+        <div class="sailing-controls">
+          <label>Cabin category <select id="compare-cabin"><option>Interior</option><option>Ocean view</option><option>Balcony</option><option>Suite</option></select></label>
+        </div>
+        <p class="sailing-note">Use the same party size and cabin category for each quote. Enter whole-party trip totals in USD. Blank extras count as zero. Entries stay in this tab until you reload.</p>
+        <div id="budget-grid" class="budget-grid"></div>
+      </details>
+      <a href="#galveston-heading">Back to sailings</a>
+    </section>
   </section>
 
+  <section class="filters-section planner-section" id="firsthand" aria-labelledby="firsthand-heading">
+    <h2 id="firsthand-heading">Our past cruises</h2>
+    <p>Firsthand notes from the McKinstrie family.</p>
+    <div class="experience-grid sailing-controls">
+      <article class="experience-card">
+        <h3 id="sailed-edge">Celebrity Edge</h3>
+        <p class="sailing-note">July 2025 · 7 nights · Alaska from Seattle</p>
+        <p><strong>What stood out.</strong> Watching Dawes Glacier calve was a trip highlight. Eden, the Magic Carpet, Fine Cut Steakhouse and Le Petit Chef were onboard favorites.</p>
+        <p><strong>For your trip.</strong> Compare the glacier and port stops first, then budget separately for the specialty dinners you want.</p>
+      </article>
+      <article class="experience-card">
+        <h3 id="sailed-mariner">Mariner of the Seas</h3>
+        <p class="sailing-note">May 2026 · 5 nights · Western Caribbean from Galveston</p>
+        <p><strong>What we did.</strong> We stayed in Galveston the night before, used The Key for priority check-in and welcome lunch, and booked a dolphin encounter in Cozumel.</p>
+        <p><strong>For your trip.</strong> Compare package inclusions before buying. Our sailing’s Key package already included Wi-Fi.</p>
+      </article>
+    </div>
+    <details class="reference-details">
+      <summary>Our cruise loyalty programs</summary>
   <div class="loyalty-strip">
     <div class="loyalty-block">
       <div class="loyalty-line-1">
@@ -524,8 +627,14 @@
       <div class="loyalty-detail">36 of 150 points to Select &mdash; 21 from Alaska (Edge) + 15 transferred from Mariner</div>
     </div>
   </div>
+    </details>
+  </section>
 
-  <div class="filters-section">
+  <section class="planner-section" id="explore-ships" aria-labelledby="fleet-heading">
+  <h2 id="fleet-heading">Explore ships</h2>
+  <p class="sailing-note">Compare 42 ships by family fit, home port and value. Open a ship’s details for specs, itinerary notes and seasonal deployments.</p>
+  <details class="filters-section reference-details">
+    <summary>Filter or sort ships</summary>
     <div class="filters-title">Filter &amp; Sort</div>
     <div class="filters-grid">
       <div class="filter-group">
@@ -677,28 +786,30 @@
       <button class="sort-btn" onclick="setSort('kids')" id="s-kids">Kid Score</button>
       <button class="sort-btn" onclick="setSort('price')" id="s-price">Nightly Rate</button>
       <button class="sort-btn" onclick="setSort('nights')" id="s-nights">Nights</button>
+      <button class="sort-btn" onclick="setSort('class')" id="s-class">Ship Class</button>
+      <button class="sort-btn" onclick="setSort('pax')" id="s-pax">Passenger Capacity</button>
     </div>
-  </div>
+  </details>
 
   <div class="table-header">
     <div class="results-count" id="countLine"></div>
   </div>
 
   <div class="table-wrap">
-    <table>
+    <table class="fleet-table">
       <thead>
         <tr>
           <th onclick="setSort('name')">Ship <span id="th-name"></span></th>
           <th onclick="setSort('line')">Line <span id="th-line"></span></th>
-          <th onclick="setSort('class')">Class <span id="th-class"></span></th>
+          <th data-extra onclick="setSort('class')">Class <span id="th-class"></span></th>
           <th onclick="setSort('port')">Port(s) <span id="th-port"></span></th>
-          <th onclick="setSort('nights')">Nights <span id="th-nights"></span></th>
-          <th onclick="setSort('pax')">Pax <span id="th-pax"></span></th>
-          <th onclick="setSort('space')" title="Space Ratio = Gross Tonnage ÷ Passengers. Higher = more space per guest.">Space <span id="th-space"></span></th>
-          <th onclick="setSort('review')">Review <span id="th-review"></span></th>
-          <th onclick="setSort('age')">Year <span id="th-age"></span></th>
+          <th data-extra onclick="setSort('nights')">Nights <span id="th-nights"></span></th>
+          <th data-extra onclick="setSort('pax')">Pax <span id="th-pax"></span></th>
+          <th data-extra onclick="setSort('space')" title="Space Ratio = Gross Tonnage ÷ Passengers. Higher = more space per guest.">Space <span id="th-space"></span></th>
+          <th data-extra onclick="setSort('review')">Review <span id="th-review"></span></th>
+          <th data-extra onclick="setSort('age')">Year <span id="th-age"></span></th>
           <th onclick="setSort('kids')">Kids <span id="th-kids"></span></th>
-          <th onclick="setSort('price')">~/night <span id="th-price"></span></th>
+          <th data-extra onclick="setSort('price')">~/night <span id="th-price"></span></th>
           <th onclick="setSort('value')">Value <span id="th-value"></span></th>
           <th></th>
         </tr>
@@ -707,23 +818,25 @@
     </table>
   </div>
 
-  <div class="footnote">
+  <details class="footnote reference-details">
+    <summary>Fleet sources and scoring methodology</summary>
     <strong>Value Score</strong> = weighted composite: Reviews 35% + Ship Age/Newness 25% + Kid Friendliness 20% + Price Competitiveness 20%.<br>
     <strong>Review score methodology (updated Aug 19, 2026):</strong> computed from each ship's actual Cruise Critic guest review-count breakdown (Excellent/Very Good/Average/Poor/Terrible), weighted 5-4-3-2-1 and doubled to a /10 scale — <em>not</em> Cruise Critic's "Editor Rating" badge, which independent spot-checks showed runs meaningfully higher than actual guest sentiment on several ships (most dramatically MSC Seascape and Norwegian Viva, both of which have unusually polarized review distributions). Mariner of the Seas uses the family's own May 2026 Cruise Critic-equivalent rating (4.3/5) instead of the fleet aggregate. Small-sample ships (e.g. Star of the Seas, still building review volume) are lower-confidence.<br>
     <strong>Space Ratio</strong> = Gross Tonnage ÷ Passengers (double occupancy). Industry standard crowding metric — higher is less crowded. <span style="color:#5a9fd4;font-weight:600;">≥44 = spacious</span> · <span style="color:#2454a0;font-weight:600;">42–43 = comfortable</span> · <span style="color:#64738d;">below 42 = denser</span>.<br>
     <strong>Fleet prices</strong> are historical estimates for an interior cabin at double occupancy. The smaller figure shows two fares plus estimated gratuities for three travelers on the shortest modeled cruise. Add the child’s fare, any outstanding taxes and fees, transportation, parking, hotel, packages and excursions for a trip budget.<br>
     <strong>✦ drive</strong> marks ships with Galveston or New Orleans listed in this season’s fleet data. Check the sailing date and departure port before comparing prices.<br>
-    <strong>Sailed</strong> marks a ship the family has direct experience with (Mariner of the Seas, May 2026; Celebrity Edge, Jul 2025) — see the notes panel for the real trip writeup.<br>
+    <strong>Sailed</strong> marks a ship in <a href="#firsthand">Our past cruises</a>.<br>
     <strong>Ports of Call filter (added Aug 26, 2026):</strong> matches against named stops actually extracted from each ship's itinerary text. Several ships (Allure, Symphony, Independence, Explorer, Celebrity Eclipse MIA leg, etc.) have at least one generic leg in their source data — labeled just "Eastern & Western Caribbean" or similar, no stop names given — so that leg's real ports aren't searchable yet; the ship just won't surface for those specific stops even though it likely visits them. Bermuda and Barcelona are included as filterable ports of call even though neither is a selectable Home Port (Barcelona is a one-ship repositioning leg, not a standing option — see below).<br>
     <strong>Celebrity Silhouette correction (Aug 26, 2026):</strong> this entry previously listed Cape Liberty/Bermuda as Silhouette's non-Caribbean deployment — that was wrong. Verified 2026 schedule: round-trip Iceland from Reykjavik (summer) → Boston, Canada &amp; New England fall-foliage sailings (Sep–Oct, incl. an overnight in Quebec City) → Fort Lauderdale Caribbean (winter). Home port and itinerary fields updated accordingly; Boston re-added as a selectable Home Port as a result. Independence of the Seas' Cape Liberty summer itinerary was also filled in with its real Canada/New England stops (Boston, Portland ME, Saint John NB, Halifax NS, Sydney NS) — previously just labeled "Canada/New England" with no stops named.<br>
     <strong>Cross-line Value Score note:</strong> Value Score is calibrated primarily against RC/Celebrity data; use it directionally across MSC, NCL, and Disney — pricing models and bundling (NCL Free at Sea, Disney all-inclusive feel) differ materially from RC base-fare structure.<br>
     <strong>MSC/NCL/Disney fleet expansion (Aug 26, 2026):</strong> grew from one representative ship per line to 6 MSC, 7 Norwegian, and 6 Disney ships — every ship sailing a genuine Caribbean/Bahamas itinerary from a North American port as of this update (Med/Alaska/Asia-only ships were excluded). Review scores follow the same guest-breakdown methodology as the rest of the fleet, but several of these entries carry real data-quality caveats worth reading before treating them as equivalent to the longer-established RC/Celebrity numbers: guest-review sample sizes are thin for some ships (MSC Grandiosa n=142, MSC World America n=106, Norwegian Aqua n=187, Disney Treasure n=21, Disney Destiny n=5 — the last is barely meaningful and reported only for completeness); nightly-rate estimates for the MSC and Norwegian additions came from single-date OTA scrapes (Gangwaze/aggregators) rather than averaged or official rates, so treat them as promotional floors, not typical fares; and Norwegian's homeport assignments are the most seasonally volatile in this comparison — several ships have already-announced 2027-28 changes (Escape → Galveston, Getaway → New Orleans) noted in their individual entries so this data doesn't quietly go stale.<br>
     <strong>Fixed same day:</strong> the ✦ drive-from-Austin marker in the table previously only checked for a Galveston homeport, silently missing New Orleans-based ships (e.g. Mariner of the Seas' current deployment) even though the Home Port filter and this footnote both already treated New Orleans as a drive option — now consistent.<br>
     <strong>Galveston deployment update (Dec 1, 2026):</strong> Royal Caribbean lists Liberty and Symphony for spring 2027. Symphony repositions to Fort Lauderdale in August, and Icon’s first Galveston sailing is Aug 16, 2027. Mariner’s Galveston stint ended in fall 2026. The fleet table includes historical and future homeports. See the shortlist for dated departures.
-  </div>
-</div>
+  </details>
+  </section>
+</main>
 
-<div class="footer-bar">McKinstrie Family Cruise Planner · Built June 2026 · Data refreshed &amp; redesigned Aug 19, 2026</div>
+<footer class="footer-bar">McKinstrie Family Cruise Planner</footer>
 
 <script id="sailing-shopping">
 function schoolDays(depart, returnDate, daysOff) {
@@ -751,12 +864,49 @@ function setupSailingShopping() {
   const controls = document.getElementById('sailing-controls');
   const filters = Object.fromEntries([...controls.querySelectorAll('input, select')].map(control => [control.name, control]));
   const count = document.getElementById('sailing-count');
+  const chips = document.getElementById('active-filters');
+  const showComparison = document.getElementById('show-comparison');
+  const selectionStatus = document.getElementById('selection-status');
+  const comparison = document.getElementById('compare-sailings');
+  const tableRegion = document.getElementById('comparison-table');
+  const budgetGrid = document.getElementById('budget-grid');
+  const cabin = document.getElementById('compare-cabin');
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const fields = ['Room quote incl. tax and fees', 'Gratuities', 'Driving', 'Parking', 'Hotel', 'Drinks', 'Dining', 'Wi-Fi', 'Excursions'];
-  let category = filters.cabin.value;
+  const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  let lastFilterSummary = '';
   const sailings = [...document.querySelectorAll('.sailing-card')].map(card => {
+    const ship = card.querySelector('h3').textContent;
+    const dates = card.querySelector('.sailing-dates');
+    const departure = shortDate.format(new Date(card.dataset.depart));
+    const title = ship + ' · ' + departure;
+    const kids = card.querySelector(':scope > .sailing-note');
+    const ports = card.querySelector('.sailing-ports').textContent;
+    const price = card.querySelector('.sailing-price');
+    const trip = document.createElement('details');
+    trip.className = 'trip-details';
+    trip.innerHTML = '<summary>Trip details</summary><p></p>';
+    trip.querySelector('p').textContent = dates.dataset.seaDays + ' sea days';
+    trip.append(kids);
+    const school = document.createElement('span');
+    school.className = 'sailing-note';
+    const identity = document.createElement('div');
+    card.prepend(identity);
+    identity.append(card.querySelector('h3'), dates, school);
+    const pickLabel = document.createElement('label');
+    pickLabel.className = 'sailing-pick';
+    const pick = document.createElement('input');
+    pick.type = 'checkbox';
+    pick.setAttribute('aria-label', 'Select ' + title);
+    pickLabel.append(pick, 'Select');
+    card.append(pickLabel, trip);
+
+    const budget = document.createElement('article');
+    budget.className = 'budget-card';
+    const budgetHeading = document.createElement('h3');
+    budgetHeading.textContent = title;
     const details = document.createElement('details');
-    details.innerHTML = '<summary>Edit trip budget</summary><div class="budget-fields"></div>';
+    details.innerHTML = '<summary>Add trip extras</summary><div class="budget-fields"></div>';
     const fieldGroup = details.querySelector('.budget-fields');
     const inputs = fields.map((field, index) => {
       const label = document.createElement('label');
@@ -767,57 +917,161 @@ function setupSailingShopping() {
       input.step = '0.01';
       input.placeholder = index === 0 ? 'Required' : '0';
       label.append(input);
-      fieldGroup.append(label);
+      (index === 0 ? budget : fieldGroup).append(label);
       return input;
     });
     const output = document.createElement('output');
-    const school = document.createElement('p');
-    school.className = 'sailing-note';
-    card.append(school, details, output);
+    budget.prepend(budgetHeading);
+    budget.append(details, output);
     const quotes = new Map();
-    details.addEventListener('input', () => {
-      quotes.set(category, inputs.map(input => input.value));
+    budget.addEventListener('input', () => {
+      const values = inputs.map(input => input.value);
+      quotes.set(cabin.value, { values, hasQuote: inputs.every(input => input.validity.valid) && cruiseBudget(values) !== null });
       update();
     });
-    return { card, details, inputs, quotes, output, school };
+    pick.addEventListener('change', () => {
+      renderComparison();
+      update();
+    });
+    return { card, title, dates, ports, price, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
   });
+
+  function renderComparison() {
+    const selected = sailings.filter(sailing => sailing.pick.checked);
+    comparison.hidden = selected.length === 0;
+    showComparison.disabled = comparison.hidden;
+    showComparison.textContent = selected.length === 1 ? 'View selected sailing' : 'Compare sailings' + (selected.length ? ' (' + selected.length + ')' : '');
+    selectionStatus.textContent = selected.length === 0 ? 'Select up to 3 sailings. One is enough for a trip estimate.'
+      : selected.length === 3 ? '3 selected. Deselect one to change your shortlist.' : selected.length + ' of 3 selected.';
+    for (const { card, pick } of sailings) {
+      pick.disabled = selected.length === 3 && !pick.checked;
+      card.toggleAttribute('data-selected', pick.checked);
+    }
+    const table = document.createElement('table');
+    const heading = table.createTHead().insertRow();
+    const makeHeader = (row, label, scope) => {
+      const cell = document.createElement('th');
+      cell.scope = scope;
+      cell.textContent = label;
+      row.append(cell);
+      return cell;
+    };
+    makeHeader(heading, 'Trip details', 'col');
+    for (const { title, pick } of selected) {
+      const cell = makeHeader(heading, title, 'col');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'shopping-button';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove ' + title + ' from comparison');
+      remove.addEventListener('click', () => {
+        pick.checked = false;
+        renderComparison();
+        update();
+        if (comparison.hidden) document.getElementById('galveston-heading').focus();
+        else document.getElementById('compare-heading').focus();
+      });
+      cell.append(document.createElement('br'), remove);
+    }
+    const rows = [
+      ['Dates & length', sailing => sailing.dates.textContent],
+      ['Port stops', sailing => sailing.ports],
+      ['Sea days', sailing => sailing.dates.dataset.seaDays],
+      ['For young kids', sailing => sailing.kids.cloneNode(true)],
+      ['Estimated school days missed', 'school'],
+      ['Advertised fare', sailing => sailing.price.textContent.replace('Advertised', ' · Checked')],
+      ['Your trip estimate', 'estimate']
+    ];
+    const body = table.createTBody();
+    for (const [label, value] of rows) {
+      const row = body.insertRow();
+      makeHeader(row, label, 'row');
+      for (const sailing of selected) {
+        const cell = row.insertCell();
+        if (typeof value === 'function') cell.append(value(sailing));
+        else sailing.comparisonCells[value] = cell;
+      }
+    }
+    tableRegion.replaceChildren(table);
+    budgetGrid.replaceChildren(...selected.map(sailing => sailing.budget));
+  }
+
+  function updateFilterSummary() {
+    const labels = {
+      from: filters.from.value && 'From ' + shortDate.format(new Date(filters.from.value)),
+      to: filters.to.value && 'Through ' + shortDate.format(new Date(filters.to.value)),
+      nights: filters.nights.value && filters.nights.value + ' nights',
+      school: filters.school.value && 'Up to ' + filters.school.value + ' school days',
+      daysOff: filters.daysOff.value.trim() && 'School days off entered',
+      quoted: filters.quoted.checked && 'Sailings with quotes'
+    };
+    const signature = JSON.stringify(labels);
+    if (signature === lastFilterSummary) return;
+    lastFilterSummary = signature;
+    const reset = keys => {
+      for (const key of keys) {
+        if (key === 'quoted') filters[key].checked = false;
+        else filters[key].value = '';
+      }
+      update();
+      filters.from.focus();
+    };
+    const chip = (label, keys, clearAll = false) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = clearAll ? label : label + ' ×';
+      if (!clearAll) button.setAttribute('aria-label', 'Remove filter: ' + label);
+      button.addEventListener('click', () => reset(keys));
+      return button;
+    };
+    const active = Object.entries(labels).filter(([, label]) => label);
+    const buttons = active.map(([key, label]) => chip(label, [key]));
+    if (active.length) buttons.push(chip('Clear all', Object.keys(labels), true));
+    chips.replaceChildren(...buttons);
+  }
 
   function update() {
     const daysOff = new Set(filters.daysOff.value.split(',').map(date => date.trim()));
     let shown = 0;
-    for (const { card, inputs, output, school } of sailings) {
+    for (const { card, inputs, output, school, comparisonCells, quotes } of sailings) {
       const { depart, return: returnDate, nights } = card.dataset;
       const days = schoolDays(depart, returnDate, daysOff);
-      school.textContent = 'Estimated school days missed: ' + days;
+      school.textContent = days + ' estimated school ' + (days === 1 ? 'day' : 'days') + ' missed';
+      if (comparisonCells.school) comparisonCells.school.textContent = days;
       const valid = inputs.every(input => input.validity.valid);
       const total = valid ? cruiseBudget(inputs.map(input => input.value)) : null;
       const result = !valid ? 'Enter nonnegative USD amounts with up to two decimal places.'
-        : total === null ? category + ' quote needed'
-        : category + ': ' + currency.format(total) + ' trip total · ' + currency.format(total / Number(nights)) + ' per night';
+        : total === null ? 'Add a room quote to estimate'
+        : currency.format(total) + ' trip total · ' + currency.format(total / Number(nights)) + ' per night';
       if (output.textContent !== result) output.textContent = result;
+      if (comparisonCells.estimate) comparisonCells.estimate.textContent = total === null ? '—' : cabin.value + ' · ' + result;
       card.hidden = Boolean(
         (filters.from.value && depart < filters.from.value) ||
         (filters.to.value && depart > filters.to.value) ||
         (filters.nights.value && nights !== filters.nights.value) ||
         (filters.school.value !== '' && days > Number(filters.school.value)) ||
-        (filters.quoted.checked && total === null)
+        (filters.quoted.checked && ![...quotes.values()].some(quote => quote.hasQuote))
       );
       if (!card.hidden) shown++;
     }
     const status = shown === 0 ? 'No sailings match these filters.' : shown + ' of ' + sailings.length + ' sailings shown.';
     if (count.textContent !== status) count.textContent = status;
+    updateFilterSummary();
   }
 
-  controls.addEventListener('input', () => {
-    if (filters.cabin.value !== category) {
-      category = filters.cabin.value;
-      for (const { inputs, quotes } of sailings) {
-        const saved = quotes.get(category) || [];
-        inputs.forEach((input, index) => { input.value = saved[index] ?? ''; });
-      }
+  controls.addEventListener('input', update);
+  cabin.addEventListener('change', () => {
+    for (const { inputs, quotes } of sailings) {
+      const saved = quotes.get(cabin.value)?.values || [];
+      inputs.forEach((input, index) => { input.value = saved[index] ?? ''; });
     }
     update();
   });
+  showComparison.addEventListener('click', () => {
+    if (sailings.filter(sailing => sailing.pick.checked).length === 1) document.getElementById('trip-estimates').open = true;
+    document.getElementById('compare-heading').focus();
+  });
+  renderComparison();
   update();
 }
 
@@ -1040,7 +1294,7 @@ function render() {
   const thKeys = ['name','line','class','port','nights','pax','space','review','age','kids','price','value'];
   thKeys.forEach(k => { const el = document.getElementById('th-'+k); if (el) el.textContent = sortKey===k ? (sortDir===-1 ? '↓' : '↑') : ''; });
 
-  document.getElementById('countLine').textContent = data.length + ' ships shown — click any row for itinerary & notes';
+  document.getElementById('countLine').textContent = data.length + ' ships shown';
 
   const tbody = document.getElementById('tbody');
   if (!data.length) {
@@ -1055,31 +1309,40 @@ function render() {
     const vPct = Math.round((s.value/10)*100);
     const portStr = s.ports.slice(0,2).join(', ') + (s.ports.length>2 ? ' +1' : '');
     const driveMark = (s.ports.includes('Galveston') || s.ports.includes('New Orleans')) ? '<span class="drive-tag" title="Drive from Austin">✦</span>' : '';
-    const sailedMark = s.sailed ? '<span class="sailed-mark" title="The family has sailed this ship">Sailed</span>' : '';
+    const firsthandAnchor = s.name === 'Celebrity Edge' ? 'sailed-edge' : 'sailed-mariner';
+    const sailedMark = s.sailed ? `<a class="sailed-mark" href="#${firsthandAnchor}" aria-label="Firsthand notes for ${s.name}" onclick="event.stopPropagation()">Sailed</a>` : '';
     const yearClass = s.launched>=2022 ? 'year-new' : s.launched>=2015 ? 'year-mid' : 'year-old';
     return `<tr class="data-row" onclick="toggleDetail(this)">
       <td data-col="name" style="font-weight:500;">${s.name}${sailedMark}</td>
       <td data-col="line" data-label="Line"><span class="line-id"><span class="line-swatch" style="background:${lineColor};"></span>${lineShort}</span></td>
-      <td data-col="class" data-label="Class"><span class="tag">${s.cls}</span></td>
+      <td data-extra data-col="class" data-label="Class"><span class="tag">${s.cls}</span></td>
       <td data-col="port" data-label="Port(s)" style="font-size:12px;white-space:nowrap;">${portStr}${driveMark}</td>
-      <td data-col="nights" data-label="Nights" style="color:var(--ink-2);font-size:12px;">${s.nights}n</td>
-      <td data-col="pax" data-label="Pax" style="color:var(--ink-2);font-size:12px;">${s.pax.toLocaleString()}</td>
-      <td data-col="space" data-label="Space Ratio" style="font-size:12px;font-weight:500;color:${s.spaceRatio>=44?'var(--line-msc)':s.spaceRatio>=42?'var(--line-rc)':'var(--muted)'};">${s.spaceRatio}</td>
-      <td data-col="review" data-label="Review" style="font-weight:600;">${s.review.toFixed(1)}</td>
-      <td data-col="age" data-label="Year"><span class="${yearClass}">${s.launched}</span></td>
+      <td data-extra data-col="nights" data-label="Nights" style="color:var(--ink-2);font-size:12px;">${s.nights}n</td>
+      <td data-extra data-col="pax" data-label="Pax" style="color:var(--ink-2);font-size:12px;">${s.pax.toLocaleString()}</td>
+      <td data-extra data-col="space" data-label="Space Ratio" style="font-size:12px;font-weight:500;color:${s.spaceRatio>=44?'var(--line-msc)':s.spaceRatio>=42?'var(--line-rc)':'var(--muted)'};">${s.spaceRatio}</td>
+      <td data-extra data-col="review" data-label="Review" style="font-weight:600;">${s.review.toFixed(1)}</td>
+      <td data-extra data-col="age" data-label="Year"><span class="${yearClass}">${s.launched}</span></td>
       <td data-col="kids" data-label="Kid Score"><span class="kid-tag">${kidLabel}</span> <span style="font-size:11px;color:var(--muted);">${s.kidScore}/10</span></td>
-      <td data-col="price" data-label="~/Night, Fare + Tips Est." style="color:var(--ink-2);font-size:12px;">~$${s.priceNight}<span class="price-total">~$${s.allIn.toLocaleString()} total*</span></td>
+      <td data-extra data-col="price" data-label="~/Night, Fare + Tips Est." style="color:var(--ink-2);font-size:12px;">~$${s.priceNight}<span class="price-total">~$${s.allIn.toLocaleString()} total*</span></td>
       <td data-col="value" data-label="Value Score">
         <div class="score-wrap">
           <div class="score-bar"><div class="score-fill" style="width:${vPct}%;"></div></div>
           <span class="score-num">${s.value.toFixed(1)}</span>
         </div>
       </td>
-      <td class="expand-cell">›</td>
+      <td><button type="button" class="shopping-button fleet-detail-button" aria-label="Details for ${s.name}" aria-expanded="false" onclick="event.stopPropagation(); toggleDetail(this.closest('tr'))">Details</button></td>
     </tr>
     <tr class="detail-row">
       <td colspan="13">
         <div class="detail-panel">
+          <div>
+            <div class="detail-label">Ship specs</div>
+            <div class="detail-text">${s.cls} class · Launched ${s.launched} · ${s.pax.toLocaleString()} guests at double occupancy · Space ratio ${s.spaceRatio}</div>
+          </div>
+          <div>
+            <div class="detail-label">Fleet estimates</div>
+            <div class="detail-text">${s.nights} nights · Review ${s.review.toFixed(1)}/10 · Historical fare ~$${s.priceNight} per person per night · ~$${s.allIn.toLocaleString()} for two fares and estimated tips</div>
+          </div>
           ${s.ports.length > 1 ? `<div>
             <div class="detail-label ports-label">Home Ports</div>
             <div class="detail-text">${s.portTiming || 'Sails from ' + s.ports.join(' and ') + ' — exact seasonal split not yet confirmed in this data.'}</div>
@@ -1102,8 +1365,9 @@ function render() {
 
 function toggleDetail(row) {
   const detailRow = row.nextElementSibling;
-  detailRow.classList.toggle('open');
-  row.classList.toggle('open');
+  const expanded = detailRow.classList.toggle('open');
+  row.classList.toggle('open', expanded);
+  row.querySelector('.fleet-detail-button').setAttribute('aria-expanded', String(expanded));
 }
 
 render();
