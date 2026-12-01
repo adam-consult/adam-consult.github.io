@@ -124,6 +124,8 @@
   .sailing-pick { display: flex; gap: 0.45rem; align-items: center; cursor: pointer; min-height: 2.75rem; }
   .sailing-pick input { width: 1.2rem; height: 1.2rem; accent-color: var(--line-rc); }
   .sailing-price strong { display: block; }
+  .current-price-link { display: inline-flex; align-items: center; margin-top: 0.3rem; font-size: 0.9rem; }
+  .table-price-link { margin-top: 0; }
   .comparison-scroll { overflow: auto; margin: 1rem 0; }
   .comparison-scroll table { min-width: 32rem; font-size: 0.95rem; }
   .comparison-scroll th, .comparison-scroll td { vertical-align: top; white-space: normal; cursor: auto; }
@@ -552,6 +554,15 @@
       <p class="sailing-note" id="selection-status" role="status" hidden>Select up to 3 sailings to compare.</p>
     </div>
     <p id="unlisted-month-links" class="sailing-note" hidden>Check the <a href="https://www.portofgalveston.com/cruise-parking/explore-the-port/">Port of Galveston’s cruise line directory</a> or <a href="https://www.royalcaribbean.com/cruises?country=USA&amp;currency=USD&amp;search=departurePort%3AGAL">search Royal Caribbean departures</a>. For dates beyond the month menu, use the departure date fields under More filters.</p>
+    <details id="pricing-preferences" class="reference-details" hidden>
+      <summary>Pricing preferences</summary>
+      <div class="sailing-controls">
+        <label>Adults <select id="pricing-adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Children <select id="pricing-children"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>Cabin category <select id="pricing-cabin"><option>Interior</option><option>Ocean view</option><option>Balcony</option><option>Suite</option></select></label>
+      </div>
+      <p class="sailing-note">Carnival links pass the cabin category and total guest count for one cabin (up to five). Confirm your party and any child ages on the booking page. Other links open the selected departure for you to enter those details.</p>
+    </details>
     <ul class="sailing-grid" hidden>
       <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-01-31" data-return="2027-02-07" data-nights="7">
         <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-from-galveston-on-symphony-SY07GAL-3851841824?sailDate=2027-01-31">Symphony of the Seas</a></h3>
@@ -567,7 +578,7 @@
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
       </li>
-      <li class="sailing-card" data-line="Norwegian Cruise Line" data-depart="2027-02-06" data-return="2027-02-13" data-nights="7">
+      <li class="sailing-card" data-line="Norwegian Cruise Line" data-depart="2027-02-06" data-return="2027-02-13" data-nights="7" data-price-url="https://www.icruise.com/itineraries/7-night-caribbean-cruise_norwegian-viva_2-6-2027.html">
         <h3><a href="https://www.ncl.com/no/en/vacations?cruise-ship=norwegian-viva">Norwegian Viva</a></h3>
         <p class="sailing-dates" data-sea-days="2">Feb 6–13 · 7 nights</p>
         <p class="sailing-ports">Cozumel, Roatán, Harvest Caye and Costa Maya</p>
@@ -575,13 +586,13 @@
         <p class="sailing-note">Choose Feb 6 in <a href="https://www.ncl.com/travel-blog/2026-cruises-from-galveston">Norwegian’s Galveston itineraries</a>. Viva has a kids’ aqua park.</p>
       </li>
       <li class="sailing-card" data-line="Disney Cruise Line" data-depart="2027-02-07" data-return="2027-02-12" data-nights="5">
-        <h3><a href="https://disneycruise.disney.go.com/ca-fr/special-offers/domestic-special-rates/">Disney Magic</a></h3>
+        <h3><a href="https://disneycruise.disney.go.com/cruises-destinations/list/DM1776/5-Night-Western-Caribbean-Cruise-from-Galveston-with-Marvel-Days-at-Sea/2027-02-07-Disney-Magic">Disney Magic</a></h3>
         <p class="sailing-dates" data-sea-days="2">Feb 7–12 · 5 nights</p>
         <p class="sailing-ports">Cozumel and Progreso</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
-        <p class="sailing-note">Marvel Day at Sea is scheduled for this sailing. Look for Feb 7 under Galveston on Disney’s site.</p>
+        <p class="sailing-note">Marvel Day at Sea is scheduled for this sailing.</p>
       </li>
-      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-02-07" data-return="2027-02-14" data-nights="7">
+      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-02-07" data-return="2027-02-14" data-nights="7" data-price-url="https://m.icruise.com/cm/shipSailDates.php?CID=14191064">
         <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
         <p class="sailing-dates" data-sea-days="3">Feb 7–14 · 7 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
@@ -630,7 +641,7 @@
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a> add options on sea days.</p>
       </li>
-      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7">
+      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7" data-price-url="https://www.icruise.com/itineraries/7-night-western-caribbean-cruise_msc-seascape_5-2-2027.html">
         <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
         <p class="sailing-dates" data-sea-days="3">May 2–9 · 7 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
@@ -668,6 +679,7 @@
     </ul>
     <section id="compare-sailings" aria-labelledby="compare-heading" hidden>
       <h2 id="compare-heading" tabindex="-1">Compare selected sailings</h2>
+      <p class="sailing-note"><a id="edit-price-preferences" href="#pricing-preferences">Edit guests and cabin for pricing links</a></p>
       <p class="sailing-note comparison-mobile-note">Scroll the comparison table to see all selected sailings.</p>
       <div id="comparison-table" class="comparison-scroll" role="region" aria-label="Sailing comparison" tabindex="0"></div>
       <details id="trip-estimates" class="reference-details">
@@ -960,6 +972,20 @@ function cruiseBudget(values) {
   return cents / 100;
 }
 
+function currentPriceUrl(base, cabin, guestCount) {
+  const url = new URL(base);
+  if (url.hostname === 'www.carnival.com') {
+    // Carnival's public itinerary page reads these cabin codes and the room's total occupancy.
+    const roomCodes = { 'Interior': 'IS', 'Ocean view': 'OS', 'Balcony': 'OB', 'Suite': 'SU' };
+    url.searchParams.set('roomType', roomCodes[cabin]);
+    url.searchParams.delete('numGuests');
+    if (Number.isInteger(guestCount) && guestCount >= 1 && guestCount <= 5) {
+      url.searchParams.set('numGuests', String(guestCount));
+    }
+  }
+  return url.href;
+}
+
 function buildShipDetails(profile) {
   const details = document.createElement('details');
   details.className = 'ship-details';
@@ -1010,12 +1036,27 @@ function setupSailingShopping(fleet) {
   const tableRegion = document.getElementById('comparison-table');
   const budgetGrid = document.getElementById('budget-grid');
   const cabin = document.getElementById('compare-cabin');
+  const pricePreferences = document.getElementById('pricing-preferences');
+  const pricingAdults = document.getElementById('pricing-adults');
+  const pricingChildren = document.getElementById('pricing-children');
+  const pricingCabin = document.getElementById('pricing-cabin');
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const fields = ['Room quote incl. tax and fees', 'Gratuities', 'Driving', 'Parking', 'Hotel', 'Drinks', 'Dining', 'Wi-Fi', 'Excursions'];
   const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   let lastFilterSummary = '';
   let lastOverviewShip = '';
+  function makePriceLink(base, title, inTable = false) {
+    const link = document.createElement('a');
+    const reseller = new URL(base).hostname.endsWith('.icruise.com');
+    link.textContent = reseller ? 'Check current price on iCruise' : 'Check current price';
+    link.setAttribute('aria-label', link.textContent + ' for ' + title + ' (opens in a new tab)');
+    link.className = 'shopping-button current-price-link' + (inTable ? ' table-price-link' : '');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.dataset.priceBase = base;
+    return link;
+  }
   const sailings = [...document.querySelectorAll('.sailing-card')].map(card => {
     const ship = card.querySelector('h3').textContent;
     const dates = card.querySelector('.sailing-dates');
@@ -1027,6 +1068,12 @@ function setupSailingShopping(fleet) {
     }
     const ports = card.querySelector('.sailing-ports').textContent;
     const price = card.querySelector('.sailing-price');
+    const priceBase = card.dataset.priceUrl || card.querySelector('h3 a').href;
+    const advertisedFare = price.querySelector('strong') ? price.textContent.replace('Advertised', ' · Checked') : '—';
+    const priceActions = document.createElement('div');
+    price.replaceWith(priceActions);
+    if (price.querySelector('strong')) priceActions.append(price);
+    priceActions.append(makePriceLink(priceBase, title));
     const trip = document.createElement('details');
     trip.className = 'trip-details';
     trip.innerHTML = '<summary>Trip details</summary><p></p>';
@@ -1080,7 +1127,7 @@ function setupSailingShopping(fleet) {
       renderComparison();
       update();
     });
-    return { card, ship, title, dates, ports, price, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
+    return { card, ship, title, dates, ports, priceBase, advertisedFare, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
   });
   const listedMonths = new Set(sailings.map(({ card }) => card.dataset.depart.slice(0, 7)));
   for (const month of planningMonths(new Date())) {
@@ -1141,7 +1188,8 @@ function setupSailingShopping(fleet) {
       ['Sea days', sailing => sailing.dates.dataset.seaDays],
       ['For young kids', sailing => sailing.kids.cloneNode(true)],
       ['Estimated school days missed', 'school'],
-      ['Advertised fare', sailing => sailing.price.textContent.replace('Advertised', ' · Checked')],
+      ['Advertised fare', sailing => sailing.advertisedFare],
+      ['Current price', sailing => makePriceLink(sailing.priceBase, sailing.title, true)],
       ['Your trip estimate', 'estimate']
     ];
     const body = table.createTBody();
@@ -1156,6 +1204,7 @@ function setupSailingShopping(fleet) {
     }
     tableRegion.replaceChildren(table);
     budgetGrid.replaceChildren(...selected.map(sailing => sailing.budget));
+    updatePriceLinks();
   }
 
   function updateFilterSummary(selectedLines) {
@@ -1225,6 +1274,7 @@ function setupSailingShopping(fleet) {
     const unlistedMonth = Boolean(filters.month.value && !listedMonths.has(filters.month.value));
     unlistedMonthLinks.hidden = !unlistedMonth;
     results.hidden = !hasSearchFilter;
+    pricePreferences.hidden = !hasSearchFilter;
     showComparison.hidden = !hasSearchFilter;
     selectionStatus.hidden = !hasSearchFilter;
     comparison.hidden = !hasSearchFilter || showComparison.disabled;
@@ -1264,12 +1314,29 @@ function setupSailingShopping(fleet) {
   }
 
   controls.addEventListener('input', update);
-  cabin.addEventListener('change', () => {
+  function updatePriceLinks() {
+    const guestCount = Number(pricingAdults.value) + Number(pricingChildren.value);
+    for (const link of document.querySelectorAll('[data-price-base]')) {
+      link.href = currentPriceUrl(link.dataset.priceBase, cabin.value, guestCount);
+    }
+  }
+
+  function setCabin(category) {
+    cabin.value = category;
+    pricingCabin.value = category;
     for (const { inputs, quotes } of sailings) {
-      const saved = quotes.get(cabin.value)?.values || [];
+      const saved = quotes.get(category)?.values || [];
       inputs.forEach((input, index) => { input.value = saved[index] ?? ''; });
     }
+    updatePriceLinks();
     update();
+  }
+  pricingAdults.addEventListener('change', updatePriceLinks);
+  pricingChildren.addEventListener('change', updatePriceLinks);
+  pricingCabin.addEventListener('change', () => setCabin(pricingCabin.value));
+  cabin.addEventListener('change', () => setCabin(cabin.value));
+  document.getElementById('edit-price-preferences').addEventListener('click', () => {
+    pricePreferences.open = true;
   });
   showComparison.addEventListener('click', () => {
     if (sailings.filter(sailing => sailing.pick.checked).length === 1) document.getElementById('trip-estimates').open = true;
