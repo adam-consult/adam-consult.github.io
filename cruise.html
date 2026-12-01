@@ -533,6 +533,7 @@
       <button type="button" class="shopping-button primary" id="show-comparison" disabled hidden>Compare sailings</button>
       <p class="sailing-note" id="selection-status" role="status" hidden>Select up to 3 sailings to compare.</p>
     </div>
+    <p id="unlisted-month-links" class="sailing-note" hidden>Check the <a href="https://www.portofgalveston.com/cruise-parking/explore-the-port/">Port of Galveston’s cruise line directory</a> or <a href="https://www.royalcaribbean.com/cruises?country=USA&amp;currency=USD&amp;search=departurePort%3AGAL">search Royal Caribbean departures</a>. For dates beyond the month menu, use the departure date fields under More filters.</p>
     <ul class="sailing-grid" hidden>
       <li class="sailing-card" data-depart="2027-01-31" data-return="2027-02-07" data-nights="7">
         <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-from-galveston-on-symphony-SY07GAL-3851841824?sailDate=2027-01-31">Symphony of the Seas</a></h3>
@@ -877,6 +878,12 @@
 <footer class="footer-bar">McKinstrie Family Cruise Planner</footer>
 
 <script id="sailing-shopping">
+function planningMonths(today, count = 24) {
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(today.getFullYear(), today.getMonth() + index, 1)).toISOString().slice(0, 7)
+  );
+}
+
 function schoolDays(depart, returnDate, daysOff) {
   const date = new Date(depart + 'T00:00:00Z');
   const lastDay = new Date(returnDate + 'T00:00:00Z');
@@ -903,6 +910,7 @@ function setupSailingShopping() {
   const filters = Object.fromEntries([...controls.querySelectorAll('input, select')].map(control => [control.name, control]));
   const count = document.getElementById('sailing-count');
   const results = document.querySelector('.sailing-grid');
+  const unlistedMonthLinks = document.getElementById('unlisted-month-links');
   const filterPrompt = count.textContent;
   const chips = document.getElementById('active-filters');
   const showComparison = document.getElementById('show-comparison');
@@ -976,8 +984,10 @@ function setupSailingShopping() {
     });
     return { card, ship, title, dates, ports, price, kids, pick, budget, inputs, quotes, output, school, comparisonCells: {} };
   });
-  const months = [...new Set(sailings.map(({ card }) => card.dataset.depart.slice(0, 7)))].sort();
-  for (const month of months) filters.month.add(new Option(monthYear.format(new Date(month + '-01')), month));
+  const listedMonths = new Set(sailings.map(({ card }) => card.dataset.depart.slice(0, 7)));
+  for (const month of planningMonths(new Date())) {
+    filters.month.add(new Option(monthYear.format(new Date(month + '-01')), month));
+  }
   const ships = [...new Set(sailings.map(({ ship }) => ship))].sort((a, b) => a.localeCompare(b));
   for (const ship of ships) filters.ship.add(new Option(ship, ship));
 
@@ -1078,6 +1088,8 @@ function setupSailingShopping() {
 
   function update() {
     const hasSearchFilter = ['month', 'nights', 'ship', 'from', 'to', 'school'].some(key => Boolean(filters[key].value)) || filters.quoted.checked;
+    const unlistedMonth = Boolean(filters.month.value && !listedMonths.has(filters.month.value));
+    unlistedMonthLinks.hidden = !unlistedMonth;
     results.hidden = !hasSearchFilter;
     showComparison.hidden = !hasSearchFilter;
     selectionStatus.hidden = !hasSearchFilter;
@@ -1109,6 +1121,7 @@ function setupSailingShopping() {
       if (!card.hidden) shown++;
     }
     const status = !hasSearchFilter ? filterPrompt
+      : unlistedMonth ? 'No sailings listed yet for ' + filters.month.selectedOptions[0].textContent + '.'
       : shown === 0 ? 'No sailings match these filters.'
       : shown + ' of ' + sailings.length + ' sailings shown.';
     if (count.textContent !== status) count.textContent = status;
