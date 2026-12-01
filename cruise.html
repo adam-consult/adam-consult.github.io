@@ -84,17 +84,45 @@
     font: 1.8rem 'DM Serif Display', serif;
     margin-bottom: 0.5rem;
   }
-  .galveston-shortlist ul {
+  .sailing-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
     gap: 0.75rem;
     list-style: none;
     margin: 1rem 0;
   }
-  .galveston-shortlist li { border: 1px solid var(--border); padding: 0.85rem; }
+  .sailing-card { border: 1px solid var(--border); padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .sailing-card[hidden] { display: none; }
+  .sailing-card h3 { font-size: 1.1rem; }
   .galveston-shortlist a { color: var(--ink-2); text-underline-offset: 0.15em; }
-  .galveston-shortlist li a { font-weight: 600; }
-  .galveston-shortlist li p { margin-top: 0.25rem; }
+  .sailing-controls, .budget-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    gap: 0.75rem;
+  }
+  .sailing-controls { margin: 1rem 0; }
+  .sailing-controls label, .budget-fields label { display: grid; align-content: start; gap: 0.25rem; font-size: 0.9rem; }
+  .sailing-controls input:not([type="checkbox"]), .sailing-controls select, .budget-fields input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 0.45rem;
+    color: var(--ink);
+    font: inherit;
+  }
+  .sailing-controls input:focus-visible, .sailing-controls select:focus-visible,
+  .budget-fields input:focus-visible, .sailing-card summary:focus-visible {
+    outline: 2px solid var(--line-rc);
+    outline-offset: 2px;
+  }
+  .sailing-controls .quotes-only { display: flex; align-items: center; gap: 0.5rem; }
+  .sailing-note { font-size: 0.9rem; color: var(--ink-2); }
+  .sailing-card details { margin-top: auto; border-top: 1px solid var(--border); padding-top: 0.65rem; }
+  .sailing-card summary { cursor: pointer; }
+  .budget-fields { margin: 0.75rem 0; }
+  .sailing-card output { display: block; font-weight: 600; color: var(--gold-deep); }
 
   /* Loyalty strip — quiet personalization, not another loud card */
   .loyalty-strip {
@@ -425,33 +453,57 @@
   <section class="filters-section galveston-shortlist" id="galveston-sailings" aria-labelledby="galveston-heading">
     <h2 id="galveston-heading">Galveston sailings to price</h2>
     <p>Spring 2027 shortlist · Checked <time datetime="2026-12-01">Dec 1, 2026</time>. Start with Breeze for a four-night trip, Liberty for two Mexico stops in five nights, or compare Symphony and Seascape for a longer trip.</p>
-    <ul>
-      <li>
-        <a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?currency=USD&amp;sailDate=04292027">Carnival Breeze · Apr 29 · 4 nights</a>
-        <p>Cozumel. Advertised from $476 per person ($952 for two at that rate).</p>
+    <div class="sailing-controls" id="sailing-controls">
+      <label>Departs on or after <input type="date" name="from"></label>
+      <label>Departs on or before <input type="date" name="to"></label>
+      <label>Nights <select name="nights"><option value="">Any length</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>Max school days missed <select name="school"><option value="">Any</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>Cabin category <select name="cabin"><option>Interior</option><option>Ocean view</option><option>Balcony</option><option>Suite</option></select></label>
+      <label class="quotes-only"><input type="checkbox" name="quoted"> Only sailings with a quote in this category</label>
+      <label for="school-days-off">School days off <input id="school-days-off" name="daysOff" type="text" placeholder="2027-05-31" aria-describedby="school-days-note"></label>
+    </div>
+    <p class="sailing-note" id="school-days-note">School days count weekdays from departure through return, inclusive. Subtract holidays and breaks by entering dates as YYYY-MM-DD, separated by commas.</p>
+    <p class="sailing-note">Enter the room quote for two adults and one child, including taxes and fees. Use USD totals for the whole party and trip. Blank extras count as zero. Add each expense once, including any travel day before departure if it affects your budget. Quotes stay in this tab until you reload.</p>
+    <p id="sailing-count" role="status"></p>
+    <ul class="sailing-grid">
+      <li class="sailing-card" data-depart="2027-04-29" data-return="2027-05-03" data-nights="4">
+        <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?currency=USD&amp;sailDate=04292027">Carnival Breeze</a></h3>
+        <p>Apr 29–May 3 · 4 nights · 2 sea days</p>
+        <p>Cozumel. Shortest trip on the list. Advertised from $952 for two sharing.</p>
+        <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
       </li>
-      <li>
-        <a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-symphony-SY06GAL-1251154330?currencyCode=USD&amp;sailDate=2027-05-02">Symphony of the Seas · May 2 · 6 nights</a>
-        <p>Costa Maya, Roatán and Cozumel. Check the fare for your party.</p>
+      <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-08" data-nights="6">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-symphony-SY06GAL-1251154330?currencyCode=USD&amp;sailDate=2027-05-02">Symphony of the Seas</a></h3>
+        <p>May 2–8 · 6 nights · 2 sea days</p>
+        <p>Costa Maya, Roatán and Cozumel. Same stops as Seascape in one fewer night.</p>
+        <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a> add options on sea days.</p>
       </li>
-      <li>
-        <a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape · May 2 · 7 nights</a>
-        <p>Costa Maya, Roatán and Cozumel. Select the May 2 Galveston departure and check the fare for your party.</p>
+      <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7">
+        <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
+        <p>May 2–9 · 7 nights · 3 sea days</p>
+        <p>Costa Maya, Roatán and Cozumel. Extra sea day versus Symphony. Select the May 2 departure on MSC’s site.</p>
+        <p class="sailing-note">Ages 3–6: <a href="https://www.msccruisesusa.com/on-board/cruise-for-kids/clubs">Mini Club</a> with LEGO play.</p>
       </li>
-      <li>
-        <a href="https://www.carnival.com/itinerary/8-day-the-bahamas-cruise/galveston/jubilee/8-days/ba8?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05152027">Carnival Jubilee · May 15 · 8 nights</a>
-        <p>Celebration Key, Half Moon Cay and Nassau. Advertised from $946 per person ($1,892 for two at that rate).</p>
+      <li class="sailing-card" data-depart="2027-05-15" data-return="2027-05-23" data-nights="8">
+        <h3><a href="https://www.carnival.com/itinerary/8-day-the-bahamas-cruise/galveston/jubilee/8-days/ba8?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05152027">Carnival Jubilee</a></h3>
+        <p>May 15–23 · 8 nights · 4 sea days</p>
+        <p>Celebration Key, Half Moon Cay and Nassau. Advertised from $1,892 for two sharing.</p>
+        <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
-      <li>
-        <a href="https://www.carnival.com/itinerary/6-day-western-caribbean-cruise/galveston/jubilee/6-days/wcp?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05232027">Carnival Jubilee · May 23 · 6 nights</a>
-        <p>Cozumel and Roatán. Compare with Symphony for the same trip length and one fewer port stop.</p>
+      <li class="sailing-card" data-depart="2027-05-23" data-return="2027-05-29" data-nights="6">
+        <h3><a href="https://www.carnival.com/itinerary/6-day-western-caribbean-cruise/galveston/jubilee/6-days/wcp?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05232027">Carnival Jubilee</a></h3>
+        <p>May 23–29 · 6 nights · 3 sea days</p>
+        <p>Cozumel and Roatán. Same length as Symphony with one fewer port stop.</p>
+        <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
-      <li>
-        <a href="https://www.royalcaribbean.com/itinerary/5-night-western-caribbean-getaway-from-galveston-on-liberty-LB05W733?country=USA&amp;groupId=LB05GAL-2956042566&amp;packageCode=LB05W733&amp;sailDate=2027-05-24">Liberty of the Seas · May 24 · 5 nights</a>
-        <p>Costa Maya and Cozumel. Check the fare for your party.</p>
+      <li class="sailing-card" data-depart="2027-05-24" data-return="2027-05-29" data-nights="5">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/5-night-western-caribbean-getaway-from-galveston-on-liberty-LB05W733?country=USA&amp;groupId=LB05GAL-2956042566&amp;packageCode=LB05W733&amp;sailDate=2027-05-24">Liberty of the Seas</a></h3>
+        <p>May 24–29 · 5 nights · 2 sea days</p>
+        <p>Costa Maya and Cozumel. Two Mexico port days on a shorter trip.</p>
+        <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a> offers games and activities.</p>
       </li>
     </ul>
-    <p>Advertised fares are USD snapshots based on two guests sharing a room. For a family comparison, price the same cabin category for two adults and one child, then add gratuities, driving, parking, any hotel stay, and the extras you plan to buy.</p>
+    <p class="sailing-note">Advertised fares are two-guest snapshots. Check cabin availability, youth program requirements and water attraction restrictions with the cruise line.</p>
   </section>
 
   <div class="loyalty-strip">
@@ -673,6 +725,104 @@
 
 <div class="footer-bar">McKinstrie Family Cruise Planner · Built June 2026 · Data refreshed &amp; redesigned Aug 19, 2026</div>
 
+<script id="sailing-shopping">
+function schoolDays(depart, returnDate, daysOff) {
+  const date = new Date(depart + 'T00:00:00Z');
+  const lastDay = new Date(returnDate + 'T00:00:00Z');
+  let count = 0;
+  while (date <= lastDay) {
+    const weekday = date.getUTCDay();
+    const day = date.toISOString().slice(0, 10);
+    if (weekday > 0 && weekday < 6 && !daysOff.has(day)) count++;
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return count;
+}
+
+function cruiseBudget(values) {
+  if (!values[0]) return null;
+  const amounts = values.map(Number);
+  if (amounts.some(amount => !Number.isFinite(amount) || amount < 0)) return null;
+  const cents = amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0);
+  return cents / 100;
+}
+
+function setupSailingShopping() {
+  const controls = document.getElementById('sailing-controls');
+  const filters = Object.fromEntries([...controls.querySelectorAll('input, select')].map(control => [control.name, control]));
+  const count = document.getElementById('sailing-count');
+  const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const fields = ['Room quote incl. tax and fees', 'Gratuities', 'Driving', 'Parking', 'Hotel', 'Drinks', 'Dining', 'Wi-Fi', 'Excursions'];
+  let category = filters.cabin.value;
+  const sailings = [...document.querySelectorAll('.sailing-card')].map(card => {
+    const details = document.createElement('details');
+    details.innerHTML = '<summary>Edit trip budget</summary><div class="budget-fields"></div>';
+    const fieldGroup = details.querySelector('.budget-fields');
+    const inputs = fields.map((field, index) => {
+      const label = document.createElement('label');
+      label.textContent = field;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '0.01';
+      input.placeholder = index === 0 ? 'Required' : '0';
+      label.append(input);
+      fieldGroup.append(label);
+      return input;
+    });
+    const output = document.createElement('output');
+    const school = document.createElement('p');
+    school.className = 'sailing-note';
+    card.append(school, details, output);
+    const quotes = new Map();
+    details.addEventListener('input', () => {
+      quotes.set(category, inputs.map(input => input.value));
+      update();
+    });
+    return { card, details, inputs, quotes, output, school };
+  });
+
+  function update() {
+    const daysOff = new Set(filters.daysOff.value.split(',').map(date => date.trim()));
+    let shown = 0;
+    for (const { card, inputs, output, school } of sailings) {
+      const { depart, return: returnDate, nights } = card.dataset;
+      const days = schoolDays(depart, returnDate, daysOff);
+      school.textContent = 'Estimated school days missed: ' + days;
+      const valid = inputs.every(input => input.validity.valid);
+      const total = valid ? cruiseBudget(inputs.map(input => input.value)) : null;
+      const result = !valid ? 'Enter nonnegative USD amounts with up to two decimal places.'
+        : total === null ? category + ' quote needed'
+        : category + ': ' + currency.format(total) + ' trip total · ' + currency.format(total / Number(nights)) + ' per night';
+      if (output.textContent !== result) output.textContent = result;
+      card.hidden = Boolean(
+        (filters.from.value && depart < filters.from.value) ||
+        (filters.to.value && depart > filters.to.value) ||
+        (filters.nights.value && nights !== filters.nights.value) ||
+        (filters.school.value !== '' && days > Number(filters.school.value)) ||
+        (filters.quoted.checked && total === null)
+      );
+      if (!card.hidden) shown++;
+    }
+    const status = shown === 0 ? 'No sailings match these filters.' : shown + ' of ' + sailings.length + ' sailings shown.';
+    if (count.textContent !== status) count.textContent = status;
+  }
+
+  controls.addEventListener('input', () => {
+    if (filters.cabin.value !== category) {
+      category = filters.cabin.value;
+      for (const { inputs, quotes } of sailings) {
+        const saved = quotes.get(category) || [];
+        inputs.forEach((input, index) => { input.value = saved[index] ?? ''; });
+      }
+    }
+    update();
+  });
+  update();
+}
+
+if (typeof document !== 'undefined') setupSailingShopping();
+</script>
 <script>
 const ships = [
   { name:"Icon of the Seas",        line:"Royal Caribbean", cls:"Icon",    ports:["Miami","Galveston"], portTiming:"Miami (through Aug 7, 2027) → Galveston (from Aug 16, 2027 onward)",                 nights:"6–8",  nightMin:6,  nightMax:8,  review:7.4, launched:2024, kidScore:10, priceNight:170, pax:5610, gt:250800, kidType:"family", itin:"MIA (through Aug 2027): Eastern — CocoCay · Puerto Plata · San Juan · St. Thomas · St. Maarten; Western — CocoCay · Costa Maya · Cozumel · Roatán; GAL (from Aug 16, 2027): 6-7n Costa Maya · Roatán · Cozumel; 8n adds CocoCay", notes:"Departs Miami Aug 7, 2027; arrives and begins Galveston sailings Aug 16, 2027 — first Icon-class ship to homeport in Texas; interior fares starting ~$1,202/pp for early Galveston sailings; dedicated Surfside family neighborhood, largest waterpark at sea, highest kid focus of any RC ship — would meaningfully upgrade the family's drive-port option once it arrives" , stops:["CocoCay","Puerto Plata","San Juan","St. Thomas","St. Maarten","Costa Maya","Cozumel","Roatan"] },
