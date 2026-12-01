@@ -500,7 +500,7 @@
   <nav class="planner-nav" aria-label="Cruise planner">
     <a href="#galveston-sailings">Find a cruise</a>
     <a href="#firsthand">Our past cruises</a>
-    <a href="#explore-ships">Explore ships</a>
+    <a href="#explore-ships" id="fleet-nav-link">Explore ships</a>
   </nav>
 </div>
 
@@ -672,8 +672,9 @@
   <section class="planner-section" id="explore-ships" aria-labelledby="fleet-heading">
   <h2 id="fleet-heading">Explore ships</h2>
   <p class="sailing-note">Compare 42 ships by family fit, home port and value. Open a ship’s details for specs, itinerary notes and seasonal deployments.</p>
-  <details class="filters-section reference-details">
-    <summary>Filter or sort ships</summary>
+  <details id="fleet-explorer" class="reference-details">
+    <summary>Explore the fleet</summary>
+  <div class="filters-section">
     <div class="filters-title">Filter &amp; Sort</div>
     <div class="filters-grid">
       <div class="filter-group">
@@ -828,10 +829,10 @@
       <button class="sort-btn" onclick="setSort('class')" id="s-class">Ship Class</button>
       <button class="sort-btn" onclick="setSort('pax')" id="s-pax">Passenger Capacity</button>
     </div>
-  </details>
+  </div>
 
   <div class="table-header">
-    <div class="results-count" id="countLine"></div>
+    <div class="results-count" id="countLine" role="status"></div>
   </div>
 
   <div class="table-wrap">
@@ -871,6 +872,7 @@
     <strong>MSC/NCL/Disney fleet expansion (Aug 26, 2026):</strong> grew from one representative ship per line to 6 MSC, 7 Norwegian, and 6 Disney ships — every ship sailing a genuine Caribbean/Bahamas itinerary from a North American port as of this update (Med/Alaska/Asia-only ships were excluded). Review scores follow the same guest-breakdown methodology as the rest of the fleet, but several of these entries carry real data-quality caveats worth reading before treating them as equivalent to the longer-established RC/Celebrity numbers: guest-review sample sizes are thin for some ships (MSC Grandiosa n=142, MSC World America n=106, Norwegian Aqua n=187, Disney Treasure n=21, Disney Destiny n=5 — the last is barely meaningful and reported only for completeness); nightly-rate estimates for the MSC and Norwegian additions came from single-date OTA scrapes (Gangwaze/aggregators) rather than averaged or official rates, so treat them as promotional floors, not typical fares; and Norwegian's homeport assignments are the most seasonally volatile in this comparison — several ships have already-announced 2027-28 changes (Escape → Galveston, Getaway → New Orleans) noted in their individual entries so this data doesn't quietly go stale.<br>
     <strong>Fixed same day:</strong> the ✦ drive-from-Austin marker in the table previously only checked for a Galveston homeport, silently missing New Orleans-based ships (e.g. Mariner of the Seas' current deployment) even though the Home Port filter and this footnote both already treated New Orleans as a drive option — now consistent.<br>
     <strong>Galveston deployment update (Dec 1, 2026):</strong> Royal Caribbean lists Liberty and Symphony for spring 2027. Symphony repositions to Fort Lauderdale in August, and Icon’s first Galveston sailing is Aug 16, 2027. Mariner’s Galveston stint ended in fall 2026. The fleet table includes historical and future homeports. See the shortlist for dated departures.
+  </details>
   </details>
   </section>
 </main>
@@ -1439,6 +1441,9 @@ function toggleDetail(row) {
   row.querySelector('.fleet-detail-button').setAttribute('aria-expanded', String(expanded));
 }
 
+document.getElementById('fleet-nav-link').addEventListener('click', () => {
+  document.getElementById('fleet-explorer').open = true;
+});
 render();
 </script>
 </body>
