@@ -513,7 +513,8 @@
 
   <section class="filters-section galveston-shortlist" id="galveston-sailings" aria-labelledby="galveston-heading">
     <h2 id="galveston-heading" tabindex="-1">Find a Galveston cruise</h2>
-    <p>Selected 2027 Galveston departures · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
+    <p>Selected Galveston departures · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
+    <p class="sailing-note">This manually curated sailing list covers some departures. Check the <a href="https://www.portofgalveston.com/cruise-parking/cruise-schedule/">Port of Galveston’s cruise schedule</a> for more dates and operators.</p>
     <div id="sailing-controls">
     <div class="sailing-controls">
       <label>When can you go? <select name="month"><option value="">Any departure month</option></select></label>
@@ -557,6 +558,41 @@
         <p class="sailing-ports">Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
+      </li>
+      <li class="sailing-card" data-line="Norwegian Cruise Line" data-depart="2027-02-06" data-return="2027-02-13" data-nights="7">
+        <h3><a href="https://www.ncl.com/no/en/vacations?cruise-ship=norwegian-viva">Norwegian Viva</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Feb 6–13 · 7 nights</p>
+        <p class="sailing-ports">Cozumel, Roatán, Harvest Caye and Costa Maya</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Choose Feb 6 in <a href="https://www.ncl.com/travel-blog/2026-cruises-from-galveston">Norwegian’s Galveston itineraries</a>. Viva has a kids’ aqua park.</p>
+      </li>
+      <li class="sailing-card" data-line="Disney Cruise Line" data-depart="2027-02-07" data-return="2027-02-12" data-nights="5">
+        <h3><a href="https://disneycruise.disney.go.com/ca-fr/special-offers/domestic-special-rates/">Disney Magic</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Feb 7–12 · 5 nights</p>
+        <p class="sailing-ports">Cozumel and Progreso</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Marvel Day at Sea is scheduled for this sailing. Look for Feb 7 under Galveston on Disney’s site.</p>
+      </li>
+      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-02-07" data-return="2027-02-14" data-nights="7">
+        <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
+        <p class="sailing-dates" data-sea-days="3">Feb 7–14 · 7 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–6: <a href="https://www.msccruisesusa.com/on-board/cruise-for-kids/clubs">Mini Club</a> with LEGO play. Choose Feb 7 on MSC’s site.</p>
+      </li>
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-02-11" data-return="2027-02-15" data-nights="4">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/4-night-western-caribbean-from-galveston-on-liberty-LB04GAL-597171099?currencyCode=USD&amp;sailDate=2027-02-11">Liberty of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Feb 11–15 · 4 nights</p>
+        <p class="sailing-ports">Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a>.</p>
+      </li>
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-02-14" data-return="2027-02-21" data-nights="7">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-from-galveston-on-symphony-SY07GAL-3851841824?currencyCode=USD&amp;sailDate=2027-02-14">Symphony of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="3">Feb 14–21 · 7 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a>.</p>
       </li>
       <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-03-25" data-return="2027-03-29" data-nights="4">
         <h3><a href="https://www.royalcaribbean.com/itinerary/4-night-western-caribbean-from-galveston-on-liberty-LB04GAL-597171099?currencyCode=USD&amp;sailDate=2027-03-25">Liberty of the Seas</a></h3>
@@ -1152,8 +1188,8 @@ function setupSailingShopping() {
     }
     const status = !hasSearchFilter ? filterPrompt
       : unlistedMonth ? 'No sailings listed yet for ' + filters.month.selectedOptions[0].textContent + '.'
-      : shown === 0 ? 'No sailings match these filters.'
-      : shown + ' of ' + sailings.length + ' sailings shown.';
+      : shown === 0 ? 'No listed sailings match these filters.'
+      : shown + (shown === 1 ? ' listed sailing matches.' : ' listed sailings match.');
     if (count.textContent !== status) count.textContent = status;
     updateFilterSummary(selectedLines);
   }
