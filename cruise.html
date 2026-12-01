@@ -106,6 +106,7 @@
     list-style: none;
     margin: 1rem 0;
   }
+  .sailing-grid[hidden] { display: none; }
   .sailing-card { border: 1px solid var(--border); padding: 0.85rem 1rem; display: grid;
     grid-template-columns: minmax(11rem, 1fr) minmax(10rem, 1.35fr) minmax(9rem, 1fr) auto;
     align-items: center; gap: 0.55rem 1rem; }
@@ -508,7 +509,6 @@
   <section class="filters-section galveston-shortlist" id="galveston-sailings" aria-labelledby="galveston-heading">
     <h2 id="galveston-heading" tabindex="-1">Find a Galveston cruise</h2>
     <p>Selected 2027 Galveston departures · Checked <time datetime="2026-12-01">Dec 1, 2026</time></p>
-    <p class="sailing-note">Answer any of the questions to narrow the list, then select up to three sailings to compare.</p>
     <div id="sailing-controls">
     <div class="sailing-controls">
       <label>When can you go? <select name="month"><option value="">Any departure month</option></select></label>
@@ -529,11 +529,39 @@
     </div>
     <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
     <div class="shopping-actions">
-      <p id="sailing-count" role="status"></p>
-      <button type="button" class="shopping-button primary" id="show-comparison" disabled>Compare sailings</button>
-      <p class="sailing-note" id="selection-status" role="status">Pick up to 3 sailings to compare. Pick 1 to estimate a trip.</p>
+      <p id="sailing-count" role="status">Choose a departure month, trip length, ship, or another search filter to see sailings.</p>
+      <button type="button" class="shopping-button primary" id="show-comparison" disabled hidden>Compare sailings</button>
+      <p class="sailing-note" id="selection-status" role="status" hidden>Select up to 3 sailings to compare.</p>
     </div>
-    <ul class="sailing-grid">
+    <ul class="sailing-grid" hidden>
+      <li class="sailing-card" data-depart="2027-01-31" data-return="2027-02-07" data-nights="7">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-from-galveston-on-symphony-SY07GAL-3851841824?sailDate=2027-01-31">Symphony of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="3">Jan 31–Feb 7 · 7 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a>.</p>
+      </li>
+      <li class="sailing-card" data-depart="2027-02-04" data-return="2027-02-08" data-nights="4">
+        <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?sailDate=02042027">Carnival Breeze</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Feb 4–8 · 4 nights</p>
+        <p class="sailing-ports">Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
+      </li>
+      <li class="sailing-card" data-depart="2027-03-25" data-return="2027-03-29" data-nights="4">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/4-night-western-caribbean-from-galveston-on-liberty-LB04GAL-597171099?currencyCode=USD&amp;sailDate=2027-03-25">Liberty of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="2">Mar 25–29 · 4 nights</p>
+        <p class="sailing-ports">Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a>.</p>
+      </li>
+      <li class="sailing-card" data-depart="2027-04-11" data-return="2027-04-18" data-nights="7">
+        <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-cruise-from-galveston-on-symphony-SY07W705?country=USA&amp;groupId=SY07GAL-3851841824&amp;packageCode=SY07W705&amp;sailDate=2027-04-11">Symphony of the Seas</a></h3>
+        <p class="sailing-dates" data-sea-days="3">Apr 11–18 · 7 nights</p>
+        <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
+        <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
+        <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a>.</p>
+      </li>
       <li class="sailing-card" data-depart="2027-04-29" data-return="2027-05-03" data-nights="4">
         <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?currency=USD&amp;sailDate=04292027">Carnival Breeze</a></h3>
         <p class="sailing-dates" data-sea-days="2">Apr 29–May 3 · 4 nights</p>
@@ -874,6 +902,8 @@ function setupSailingShopping() {
   const controls = document.getElementById('sailing-controls');
   const filters = Object.fromEntries([...controls.querySelectorAll('input, select')].map(control => [control.name, control]));
   const count = document.getElementById('sailing-count');
+  const results = document.querySelector('.sailing-grid');
+  const filterPrompt = count.textContent;
   const chips = document.getElementById('active-filters');
   const showComparison = document.getElementById('show-comparison');
   const selectionStatus = document.getElementById('selection-status');
@@ -953,8 +983,7 @@ function setupSailingShopping() {
 
   function renderComparison() {
     const selected = sailings.filter(sailing => sailing.pick.checked);
-    comparison.hidden = selected.length === 0;
-    showComparison.disabled = comparison.hidden;
+    showComparison.disabled = selected.length === 0;
     showComparison.textContent = selected.length === 1 ? 'View selected sailing' : 'Compare sailings' + (selected.length ? ' (' + selected.length + ')' : '');
     selectionStatus.textContent = selected.length === 0 ? 'Select up to 3 sailings. One is enough for a trip estimate.'
       : selected.length === 3 ? '3 selected. Deselect one to change your shortlist.' : selected.length + ' of 3 selected.';
@@ -1048,6 +1077,11 @@ function setupSailingShopping() {
   }
 
   function update() {
+    const hasSearchFilter = ['month', 'nights', 'ship', 'from', 'to', 'school'].some(key => Boolean(filters[key].value)) || filters.quoted.checked;
+    results.hidden = !hasSearchFilter;
+    showComparison.hidden = !hasSearchFilter;
+    selectionStatus.hidden = !hasSearchFilter;
+    comparison.hidden = !hasSearchFilter || showComparison.disabled;
     const daysOff = new Set(filters.daysOff.value.split(',').map(date => date.trim()));
     const [minNights, maxNights] = filters.nights.value.split('-').map(Number);
     let shown = 0;
@@ -1074,7 +1108,9 @@ function setupSailingShopping() {
       );
       if (!card.hidden) shown++;
     }
-    const status = shown === 0 ? 'No sailings match these filters.' : shown + ' of ' + sailings.length + ' sailings shown.';
+    const status = !hasSearchFilter ? filterPrompt
+      : shown === 0 ? 'No sailings match these filters.'
+      : shown + ' of ' + sailings.length + ' sailings shown.';
     if (count.textContent !== status) count.textContent = status;
     updateFilterSummary();
   }
