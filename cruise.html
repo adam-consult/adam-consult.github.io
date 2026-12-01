@@ -153,6 +153,11 @@
     gap: 0.75rem;
   }
   .sailing-controls { margin: 1rem 0; }
+  .sailing-lines { border: 0; margin: 0 0 0.75rem; min-width: 0; }
+  .sailing-lines legend { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .sailing-line-options { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+  .sailing-line-options label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; cursor: pointer; }
+  .sailing-line-options input { width: 1.15rem; height: 1.15rem; accent-color: var(--line-rc); }
   .sailing-controls label, .budget-fields label { display: grid; align-content: start; gap: 0.25rem; font-size: 0.9rem; }
   .sailing-controls input:not([type="checkbox"]), .sailing-controls select, .budget-fields input {
     width: 100%;
@@ -515,6 +520,10 @@
       <label>How long do you want to sail? <select name="nights"><option value="">Any length</option><option value="4-5">4–5 nights</option><option value="6-8">6–8 nights</option></select></label>
       <label>Which ship interests you? <select name="ship"><option value="">Any ship</option></select></label>
     </div>
+    <fieldset id="sailing-lines" class="sailing-lines">
+      <legend>Which cruise lines? <span class="sailing-note">(Select any)</span></legend>
+      <div class="sailing-line-options"></div>
+    </fieldset>
     <details class="more-filters">
       <summary>More filters</summary>
       <div class="sailing-controls">
@@ -529,83 +538,83 @@
     </div>
     <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
     <div class="shopping-actions">
-      <p id="sailing-count" role="status">Choose a departure month, trip length, ship, or another search filter to see sailings.</p>
+      <p id="sailing-count" role="status">Choose a departure month, trip length, ship, cruise line, or another search filter to see sailings.</p>
       <button type="button" class="shopping-button primary" id="show-comparison" disabled hidden>Compare sailings</button>
       <p class="sailing-note" id="selection-status" role="status" hidden>Select up to 3 sailings to compare.</p>
     </div>
     <p id="unlisted-month-links" class="sailing-note" hidden>Check the <a href="https://www.portofgalveston.com/cruise-parking/explore-the-port/">Port of Galveston’s cruise line directory</a> or <a href="https://www.royalcaribbean.com/cruises?country=USA&amp;currency=USD&amp;search=departurePort%3AGAL">search Royal Caribbean departures</a>. For dates beyond the month menu, use the departure date fields under More filters.</p>
     <ul class="sailing-grid" hidden>
-      <li class="sailing-card" data-depart="2027-01-31" data-return="2027-02-07" data-nights="7">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-01-31" data-return="2027-02-07" data-nights="7">
         <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-from-galveston-on-symphony-SY07GAL-3851841824?sailDate=2027-01-31">Symphony of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="3">Jan 31–Feb 7 · 7 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a>.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-02-04" data-return="2027-02-08" data-nights="4">
+      <li class="sailing-card" data-line="Carnival" data-depart="2027-02-04" data-return="2027-02-08" data-nights="4">
         <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?sailDate=02042027">Carnival Breeze</a></h3>
         <p class="sailing-dates" data-sea-days="2">Feb 4–8 · 4 nights</p>
         <p class="sailing-ports">Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-03-25" data-return="2027-03-29" data-nights="4">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-03-25" data-return="2027-03-29" data-nights="4">
         <h3><a href="https://www.royalcaribbean.com/itinerary/4-night-western-caribbean-from-galveston-on-liberty-LB04GAL-597171099?currencyCode=USD&amp;sailDate=2027-03-25">Liberty of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="2">Mar 25–29 · 4 nights</p>
         <p class="sailing-ports">Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a>.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-04-11" data-return="2027-04-18" data-nights="7">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-04-11" data-return="2027-04-18" data-nights="7">
         <h3><a href="https://www.royalcaribbean.com/itinerary/7-night-western-caribbean-cruise-from-galveston-on-symphony-SY07W705?country=USA&amp;groupId=SY07GAL-3851841824&amp;packageCode=SY07W705&amp;sailDate=2027-04-11">Symphony of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="3">Apr 11–18 · 7 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a>.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-04-29" data-return="2027-05-03" data-nights="4">
+      <li class="sailing-card" data-line="Carnival" data-depart="2027-04-29" data-return="2027-05-03" data-nights="4">
         <h3><a href="https://www.carnival.com/itinerary/4-day-western-caribbean-cruise/galveston/breeze/4-days/glb?currency=USD&amp;sailDate=04292027">Carnival Breeze</a></h3>
         <p class="sailing-dates" data-sea-days="2">Apr 29–May 3 · 4 nights</p>
         <p class="sailing-ports">Cozumel</p>
         <p class="sailing-price"><strong>From $952 for two</strong><span class="sailing-note">Advertised Dec 1, 2026</span></p>
         <p class="sailing-note">Ages 2–5: <a href="https://help.carnival.com/app/answers/detail/a_id/1064">Camp Ocean Penguins</a> and WaterWorks splash play.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-08" data-nights="6">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-05-02" data-return="2027-05-08" data-nights="6">
         <h3><a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-symphony-SY06GAL-1251154330?currencyCode=USD&amp;sailDate=2027-05-02">Symphony of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="2">May 2–8 · 6 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: Adventure Ocean Aquanauts. <a href="https://www.royalcaribbean.com/cruise-ships/symphony-of-the-seas/things-to-do">Splashaway Bay and the AquaTheater</a> add options on sea days.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7">
+      <li class="sailing-card" data-line="MSC Cruises" data-depart="2027-05-02" data-return="2027-05-09" data-nights="7">
         <h3><a href="https://www.msccruises.com/int/our-cruises/ships/msc-seascape/itineraries">MSC Seascape</a></h3>
         <p class="sailing-dates" data-sea-days="3">May 2–9 · 7 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–6: <a href="https://www.msccruisesusa.com/on-board/cruise-for-kids/clubs">Mini Club</a> with LEGO play.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-05-15" data-return="2027-05-23" data-nights="8">
+      <li class="sailing-card" data-line="Carnival" data-depart="2027-05-15" data-return="2027-05-23" data-nights="8">
         <h3><a href="https://www.carnival.com/itinerary/8-day-the-bahamas-cruise/galveston/jubilee/8-days/ba8?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05152027">Carnival Jubilee</a></h3>
         <p class="sailing-dates" data-sea-days="4">May 15–23 · 8 nights</p>
         <p class="sailing-ports">Celebration Key, Half Moon Cay and Nassau</p>
         <p class="sailing-price"><strong>From $1,892 for two</strong><span class="sailing-note">Advertised Dec 1, 2026</span></p>
         <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-05-23" data-return="2027-05-29" data-nights="6">
+      <li class="sailing-card" data-line="Carnival" data-depart="2027-05-23" data-return="2027-05-29" data-nights="6">
         <h3><a href="https://www.carnival.com/itinerary/6-day-western-caribbean-cruise/galveston/jubilee/6-days/wcp?currency=USD&amp;numGuests=2&amp;roomType=IS&amp;sailDate=05232027">Carnival Jubilee</a></h3>
         <p class="sailing-dates" data-sea-days="3">May 23–29 · 6 nights</p>
         <p class="sailing-ports">Cozumel and Roatán</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 2–5: Camp Ocean Penguins. <a href="https://www.carnival.com/onboard/waterworks">WaterWorks</a> is included.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-05-24" data-return="2027-05-29" data-nights="5">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-05-24" data-return="2027-05-29" data-nights="5">
         <h3><a href="https://www.royalcaribbean.com/itinerary/5-night-western-caribbean-getaway-from-galveston-on-liberty-LB05W733?country=USA&amp;groupId=LB05GAL-2956042566&amp;packageCode=LB05W733&amp;sailDate=2027-05-24">Liberty of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="2">May 24–29 · 5 nights</p>
         <p class="sailing-ports">Costa Maya and Cozumel</p>
         <p class="sailing-price"><span class="sailing-note">Check fare with cruise line</span></p>
         <p class="sailing-note">Ages 3–5: <a href="https://www.royalcaribbean.com/aus/en/cruise-ships/liberty-of-the-seas/things-to-do/aquanauts">Adventure Ocean Aquanauts</a> offers games and activities.</p>
       </li>
-      <li class="sailing-card" data-depart="2027-08-16" data-return="2027-08-22" data-nights="6">
+      <li class="sailing-card" data-line="Royal Caribbean" data-depart="2027-08-16" data-return="2027-08-22" data-nights="6">
         <h3><a href="https://www.royalcaribbean.com/itinerary/6-night-western-caribbean-from-galveston-on-icon-IC06GAL-1251154778?currencyCode=USD&amp;sailDate=2027-08-16">Icon of the Seas</a></h3>
         <p class="sailing-dates" data-sea-days="2">Aug 16–22 · 6 nights</p>
         <p class="sailing-ports">Costa Maya, Roatán and Cozumel</p>
@@ -909,7 +918,8 @@ function cruiseBudget(values) {
 
 function setupSailingShopping() {
   const controls = document.getElementById('sailing-controls');
-  const filters = Object.fromEntries([...controls.querySelectorAll('input, select')].map(control => [control.name, control]));
+  const filters = Object.fromEntries([...controls.querySelectorAll('input[name], select[name]')].map(control => [control.name, control]));
+  const lineOptions = document.querySelector('#sailing-lines .sailing-line-options');
   const count = document.getElementById('sailing-count');
   const results = document.querySelector('.sailing-grid');
   const unlistedMonthLinks = document.getElementById('unlisted-month-links');
@@ -992,6 +1002,16 @@ function setupSailingShopping() {
   }
   const ships = [...new Set(sailings.map(({ ship }) => ship))].sort((a, b) => a.localeCompare(b));
   for (const ship of ships) filters.ship.add(new Option(ship, ship));
+  const cruiseLines = [...new Set(sailings.map(({ card }) => card.dataset.line))].sort((a, b) => a.localeCompare(b));
+  const lineInputs = cruiseLines.map(line => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = line;
+    label.append(input, line);
+    lineOptions.append(label);
+    return input;
+  });
 
   function renderComparison() {
     const selected = sailings.filter(sailing => sailing.pick.checked);
@@ -1052,7 +1072,7 @@ function setupSailingShopping() {
     budgetGrid.replaceChildren(...selected.map(sailing => sailing.budget));
   }
 
-  function updateFilterSummary() {
+  function updateFilterSummary(selectedLines) {
     const labels = {
       from: filters.from.value && 'From ' + shortDate.format(new Date(filters.from.value)),
       to: filters.to.value && 'Through ' + shortDate.format(new Date(filters.to.value)),
@@ -1063,33 +1083,40 @@ function setupSailingShopping() {
       daysOff: filters.daysOff.value.trim() && 'School days off entered',
       quoted: filters.quoted.checked && 'Sailings with quotes'
     };
-    const signature = JSON.stringify(labels);
+    const signature = JSON.stringify([labels, selectedLines]);
     if (signature === lastFilterSummary) return;
     lastFilterSummary = signature;
-    const reset = keys => {
-      for (const key of keys) {
-        if (key === 'quoted') filters[key].checked = false;
-        else filters[key].value = '';
-      }
-      update();
-      filters.month.focus();
+    const reset = key => {
+      if (key === 'quoted') filters[key].checked = false;
+      else filters[key].value = '';
     };
-    const chip = (label, keys, clearAll = false) => {
+    const chip = (label, remove, clearAll = false) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = clearAll ? label : label + ' ×';
       if (!clearAll) button.setAttribute('aria-label', 'Remove filter: ' + label);
-      button.addEventListener('click', () => reset(keys));
+      button.addEventListener('click', () => {
+        remove();
+        update();
+        filters.month.focus();
+      });
       return button;
     };
-    const active = Object.entries(labels).filter(([, label]) => label);
-    const buttons = active.map(([key, label]) => chip(label, [key]));
-    if (active.length) buttons.push(chip('Clear all', Object.keys(labels), true));
+    const buttons = Object.entries(labels).filter(([, label]) => label).map(([key, label]) => chip(label, () => reset(key)));
+    for (const input of lineInputs.filter(input => input.checked)) {
+      buttons.push(chip(input.value, () => { input.checked = false; }));
+    }
+    if (buttons.length) buttons.push(chip('Clear all', () => {
+      Object.keys(labels).forEach(reset);
+      lineInputs.forEach(input => { input.checked = false; });
+    }, true));
     chips.replaceChildren(...buttons);
   }
 
   function update() {
-    const hasSearchFilter = ['month', 'nights', 'ship', 'from', 'to', 'school'].some(key => Boolean(filters[key].value)) || filters.quoted.checked;
+    const selectedLines = lineInputs.filter(input => input.checked).map(input => input.value);
+    const hasSearchFilter = selectedLines.length > 0 ||
+      ['month', 'nights', 'ship', 'from', 'to', 'school'].some(key => Boolean(filters[key].value)) || filters.quoted.checked;
     const unlistedMonth = Boolean(filters.month.value && !listedMonths.has(filters.month.value));
     unlistedMonthLinks.hidden = !unlistedMonth;
     results.hidden = !hasSearchFilter;
@@ -1117,6 +1144,7 @@ function setupSailingShopping() {
         (filters.month.value && !depart.startsWith(filters.month.value)) ||
         (filters.nights.value && (Number(nights) < minNights || Number(nights) > maxNights)) ||
         (filters.ship.value && ship !== filters.ship.value) ||
+        (selectedLines.length && !selectedLines.includes(card.dataset.line)) ||
         (filters.school.value !== '' && days > Number(filters.school.value)) ||
         (filters.quoted.checked && ![...quotes.values()].some(quote => quote.hasQuote))
       );
@@ -1127,7 +1155,7 @@ function setupSailingShopping() {
       : shown === 0 ? 'No sailings match these filters.'
       : shown + ' of ' + sailings.length + ' sailings shown.';
     if (count.textContent !== status) count.textContent = status;
-    updateFilterSummary();
+    updateFilterSummary(selectedLines);
   }
 
   controls.addEventListener('input', update);
